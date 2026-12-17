@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#103f34"><title>禾谷图鉴 · 作物生育期观察室</title><link rel="stylesheet" href="atlas.css">
-<body><header><div class="wrap"><svg width="36" height="41" viewBox="0 0 36 41" fill="#ddc887" aria-hidden="true"><path d="M18 1Q10 12 18 16Q26 11 18 1M4 8Q4 20 16 22Q15 12 4 8M32 8Q32 20 20 22Q21 12 32 8M3 19Q6 33 17 33Q14 23 3 19M33 19Q30 33 19 33Q22 23 33 19M17 15h2v25h-2z"/></svg><b>禾谷图鉴</b><span>作物生育期观察室</span><nav id="crop"></nav><button id="test">随机辨期</button><button id="help" aria-label="使用说明">?</button></div></header>
+<body><header><div class="wrap"><svg width="36" height="41" viewBox="0 0 36 41" fill="#ddc887" aria-hidden="true"><path d="M18 1Q10 12 18 16Q26 11 18 1M4 8Q4 20 16 22Q15 12 4 8M32 8Q32 20 20 22Q21 12 32 8M3 19Q6 33 17 33Q14 23 3 19M33 19Q30 33 19 33Q22 23 33 19M17 15h2v25h-2z"/></svg><b>禾谷图鉴</b><span>作物生育期观察室</span><nav id="crop"></nav><button id="test">随机辨期</button><button id="getFiles">免费下载</button><button id="help" aria-label="使用说明">?</button></div></header>
 <main class="wrap">
 <div class="scene"><img id="poster" alt="当前模型预览"><canvas id="v" aria-label="交互式作物模型"></canvas><div id="soil">土面</div><div id="tag"></div><div id="rule"></div><div id="error" role="status"></div><div class="buttons"><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button><button id="spin">旋转</button><button id="reset">复位</button></div><button id="full" aria-label="切换大图"><svg viewBox="0 0 24 24" width="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></button></div>
 <aside><div class="line"><em id="latin"></em><span id="corner"></span></div><h1 id="title"></h1>
@@ -7,4 +7,36 @@
 <div id="lenses"></div><button id="previous"></button></aside>
 <section><div class="line"><h2>生育历</h2><span id="counter"></span><button id="back">上一期</button><button id="next">下一期</button></div><div id="timeline"></div></section>
 <footer>禾谷图鉴　/　第一辑　·　水稻、小麦与玉米<span>教学模型，尺寸与根量供形态观察参考。</span></footer>
-</main><dialog><form method="dialog"><button>关闭</button></form><h2>观察指南</h2><p>选作物，再点生育历中的缩略图。手机可横滑生育历，电脑可用方向键切换阶段。</p><p>拖动旋转，滚轮或双指缩放。右键拖动或双指移动可平移。锁定比例后切换阶段，可以比较模型尺寸。点复位恢复自动取景。</p><p>在支持的阶段点“单看根系”，再点“根系分色”。点随机辨期可隐藏答案，再点揭晓答案核对。</p><p>每种作物选取 14 个代表阶段，间距不表示实际天数。模型未按基地具体品种校准。小麦为春性示例，玉米为马齿型示例。</p><p>优先使用 WebGL 2，缺少硬件加速时自动切换到软件渲染。若显示静态图，可尝试新版 Chrome 或 Edge。</p></dialog><script src="atlas.js"></script></body></html>
+</main><dialog><form method="dialog"><button>关闭</button></form><h2>观察指南</h2><p>选作物，再点生育历中的缩略图。手机可横滑生育历，电脑可用方向键切换阶段。</p><p>拖动旋转，滚轮或双指缩放。右键拖动或双指移动可平移。锁定比例后切换阶段，可以比较模型尺寸。点复位恢复自动取景。</p><p>在支持的阶段点“单看根系”，再点“根系分色”。点随机辨期可隐藏答案，再点揭晓答案核对。</p><p>每种作物选取 14 个代表阶段，间距不表示实际天数。模型未按基地具体品种校准。小麦为春性示例，玉米为马齿型示例。</p><p>优先使用 WebGL 2，缺少硬件加速时自动切换到软件渲染。若显示静态图，可尝试新版 Chrome 或 Edge。</p></dialog><script src="atlas.js?v=53"></script><dialog id="downloads" aria-labelledby="dlTitle">
+<form method="dialog"><button aria-label="关闭下载窗口">×</button></form>
+<small>禾谷图鉴　 /　 V5.3 免费下载</small><h2 id="dlTitle"></h2>
+<div id="scopes"><button class="on">当前生育期</button><button>全部 14 期</button><button>三种作物</button></div>
+<fieldset id="choices"><div id="single">
+<h3>三维模型</h3>
+<div class="formats"><button data-file="blend"><b>Blender ↓</b>可编辑分组</button><button data-file="glb"><b>GLB ↓</b>含顶点颜色</button><button data-file="obj"><b>OBJ ↓</b>通用网格</button></div></div>
+<div id="options"><h3>模型图片</h3>
+<div class="pick"><select aria-label="视角" id="angle"><option value="current">当前视角</option><option value="front">正视图</option><option value="side">侧视图</option><option value="top">俯视图</option></select>
+<select aria-label="背景" id="paper"><option value="clear">透明背景</option><option value="white">白色背景</option></select>
+<select aria-label="长边像素" id="pixels"><option>2048</option><option>4096</option></select></div></div>
+<div id="actions"></div></fieldset>
+<div id="dlNote"></div><progress hidden id="meter"></progress><div role="status" id="dlStatus"></div>
+<button hidden id="stopDl">取消生成</button></dialog>
+<style>
+#getFiles{background:#e4eed3;color:#133f32;font-weight:650;padding:7px 11px}
+#downloads{padding:24px;width:min(94%,510px);max-height:92dvh;overflow:auto}
+#downloads h2{margin:3px 0 14px;font-size:24px}#downloads h3{font-size:14px;margin:16px 0 6px}
+#downloads small,#dlNote,#downloads span{color:#576f66;font-size:13px}
+#downloads fieldset{padding:0;margin:0;border:none;min-width:0}
+#downloads button{float:none}#downloads form{float:right}
+#scopes,.formats,.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#scopes{background:#edf3ef;border-radius:10px;padding:4px;gap:0}
+#scopes button{padding:7px 0;border:none;font-weight:600}
+#scopes button:not(.on){background:transparent}
+.formats button{font-size:12px;padding:10px 2px;color:#456656}
+.formats b{display:block;color:#12543f;font-size:15px}
+.pick select{appearance:none;-webkit-appearance:none;height:42px;min-width:0;padding:0 6px;background:linear-gradient(45deg,transparent 50%,#13634c 50%) calc(100% - 12px) 52%/5px 5px no-repeat,linear-gradient(135deg,#13634c 50%,transparent 50%) calc(100% - 7px) 52%/5px 5px no-repeat,white;border:1px solid #c9dbce;color:#173e34;border-radius:7px;font:inherit;font-size:14px}
+#actions button{display:grid;grid-template-columns:1fr auto;text-align:left;width:100%;margin:10px 0;padding:10px 13px;gap:2px}
+#actions b{font-size:15px}#actions i{grid-area:1/2/3/3;align-self:center;font-style:normal;color:#13634c;font-weight:600}
+#dlStatus{font-size:14px;color:#13634c;margin-top:8px}#meter{width:100%;accent-color:#13634c}
+@media(max-width:460px){header .wrap{gap:4px}header b{font-size:17px;letter-spacing:0}header button,#getFiles{padding:6px;font-size:13px}header svg{width:21px}#help{width:27px}#downloads{padding:16px}#scopes button{font-size:13px}}
+</style><script src="download.js?v=53"></script></body></html>

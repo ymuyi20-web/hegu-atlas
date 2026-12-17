@@ -126,9 +126,9 @@ function lenses(){
  let btn=document.createElement('button');btn.textContent=lockScale?'解除同尺度':'锁定比例';btn.className=lockScale?'on':'';btn.onclick=()=>{lockScale=lockScale?0:curScale;zoom=1;draw();lenses()};root.append(btn)
 }
 function reset(){solo=paint=peel=noRoots=false;center=savedCenter;span=savedSpan;zoom=1;pan=[0,0];rx=key==='maize-01'?.30:key.endsWith('tiller')?.72:key.includes('section')||key.endsWith('press')?0:.16;ry=key==='maize-01'?.33:key=='wheat-01'?1.03:key=='rice-01'?.53:.03;draw()}
-function draw(){
+function draw(exportSize){
  if(!count||!span||!v.clientWidth)return
- let w=v.clientWidth,h=v.clientHeight,dpr=gl.soft?Math.min(1.65,1350/Math.max(w,h)):Math.min(2.3,Math.max(1.5,devicePixelRatio));if(v.width!=Math.round(w*dpr)||v.height!=Math.round(h*dpr)){v.width=Math.round(w*dpr);v.height=Math.round(h*dpr)}
+ let w=v.clientWidth,h=v.clientHeight,dpr=gl.soft?Math.min(1.65,1350/Math.max(w,h)):Math.min(2.3,Math.max(1.5,devicePixelRatio));if(typeof exportSize==="number")dpr=exportSize/Math.max(w,h);if(v.width!=Math.round(w*dpr)||v.height!=Math.round(h*dpr)){v.width=Math.round(w*dpr);v.height=Math.round(h*dpr)}
  gl.viewport(0,0,v.width,v.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
  let a=Math.cos(rx),b=Math.sin(rx),c=Math.cos(ry),d=Math.sin(ry),ax=[a,0,-b],ay=[-b*d,c,-a*d],az=[b*c,d,a*c];
  for(let [n,u] of Object.entries({ax,ay,az,center}))gl.uniform3fv(loc(n),u)
