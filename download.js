@@ -36,7 +36,7 @@ function schedulePlot(){
  if(!valid)return
  previewTimer=setTimeout(()=>{
   const row=D[selected],k=row[0]
-  const w=previewWorker=new Worker('export-worker.js?v=170')
+  const w=previewWorker=new Worker('export-worker.js?v=210')
   const opts={...settings,kind:'draft',rows:[row]}
   if(typeof embeddedWorker!=='undefined')opts.files={models:{[k]:models[k]}}
   function fail(){el('fieldLabel').textContent='预览未完成，请调整参数重试';w.terminate()}
@@ -225,7 +225,7 @@ box.onclick=async e=>{
  el('choices').disabled=true
  for(const b of el('scopes').children)b.disabled=true
  try{
-  worker=new Worker('export-worker.js?v=170')
+  worker=new Worker('export-worker.js?v=210')
   worker.onerror=()=>end('生成失败，请刷新页面重试或改用新版浏览器。')
   worker.onmessage=({data:d})=>{
    if(job!==id)return
