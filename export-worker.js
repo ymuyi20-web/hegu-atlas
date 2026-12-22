@@ -1,4 +1,4 @@
-importScripts('export-libs.js?v=210')
+importScripts('export-libs.js?v=230')
 function cpu(canvas){
  const ctx=canvas.getContext('2d')
  if(!ctx)return null
@@ -47,7 +47,7 @@ async function get(path){
  }
 }
 async function mesh(k){
- const [meta,b64]=JSON.parse(await (await get('models/'+k+'.json?v=210')).text())
+ const [meta,b64]=JSON.parse(await (await get('models/'+k+'.json?v=230')).text())
  const raw=fflate.gunzipSync(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)))
  let n=0,m=0,off=0
  for(const a of meta){n+=a[1];m+=a[2]}
@@ -68,7 +68,7 @@ async function mesh(k){
  return {arr,idx,meta}
 }
 function glb({arr,idx,meta},items){
- const doc={asset:{version:'2.0',generator:'Hegu Atlas 21.0'},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],accessors:[],bufferViews:[],buffers:[],materials:[{doubleSided:true,pbrMetallicRoughness:{metallicFactor:0,roughnessFactor:.78}}]}
+ const doc={asset:{version:'2.0',generator:'Hegu Atlas 23.0'},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],accessors:[],bufferViews:[],buffers:[],materials:[{doubleSided:true,pbrMetallicRoughness:{metallicFactor:0,roughnessFactor:.78}}]}
  let length=0,vi=0,ni=0;const blocks=[]
  function accessor(data,type,count,extra={}){
   const bufferView=doc.bufferViews.push({buffer:0,byteOffset:length,byteLength:data.byteLength,target:type==='SCALAR'?34963:34962})-1
@@ -106,7 +106,7 @@ function glb({arr,idx,meta},items){
  return new Blob([new Uint32Array([0x46546c67,2,28+jl+length,jl,0x4e4f534a]),json,pad,new Uint32Array([length,0x004e4942]),...blocks],{type:'model/gltf-binary'})
 }
 function obj({arr,idx,meta}){
- let s='# Hegu Atlas 21.0 | meters | Y up | RGB vertex colors\ns 1\n',vi=0,ni=0
+ let s='# Hegu Atlas 23.0 | meters | Y up | RGB vertex colors\ns 1\n',vi=0,ni=0
  const chunks=[]
  for(const [name,n,m] of meta){
   s+='o '+name+'\n'
@@ -330,10 +330,10 @@ async function card(row,o){
  label(c+' · '+s,90,282,78,700,ink,965)
  label(k.toUpperCase(),1120,272,42,600,green,280)
  const part=['layers','heart','shaft','bundle','stalk','longleaf','wrapper','fruitset','cluster','coil','lamina','capsule','chain','swelling','soilview','roots','opened','flower','pegview','axil','raceme','four','trifoliate','rosette','nodules','tiller','collars','v1','macro','boot','fill','press','section-drop','section','young','ear','blade'].find(p=>o.assets[k+'-'+p])
- const main=await createImageBitmap(await get('img/'+k+'.webp?v=210'))
+ const main=await createImageBitmap(await get('img/'+k+'.webp?v=230'))
  x.drawImage(main,66,375,765,765)
  if(part){
-  const detail=await createImageBitmap(await get('img/'+k+'-'+part+'.webp?v=210'))
+  const detail=await createImageBitmap(await get('img/'+k+'-'+part+'.webp?v=230'))
   x.drawImage(detail,892,405,504,504);detail.close()
  }else{
   const [a,b]=({'rice-03':[.48,.55],'wheat-03':[.50,.52],'maize-08':[.5,.19]})[k]||[.5,.5]
@@ -378,8 +378,8 @@ async function build(o){
   const say=what=>postMessage({n:i,msg:(i+1)+' / '+rows.length+'　'+c+' · '+s+'　'+what})
   if(models||kind==='blend'){
    say('获取 Blender 模型')
-   const b=await get('blends/'+k+'.blend?v=210')
-   if(![40,31,66].includes(new Uint8Array(await b.slice(0,1).arrayBuffer())[0]))throw Error(k+'.blend?v=210')
+   const b=await get('blends/'+k+'.blend?v=230')
+   if(![40,31,66].includes(new Uint8Array(await b.slice(0,1).arrayBuffer())[0]))throw Error(k+'.blend?v=230')
    if(!batch)return finish(b,'完整模型.blend')
    await add(base+'.blend',b)
   }
