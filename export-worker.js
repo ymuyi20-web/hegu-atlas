@@ -1,4 +1,4 @@
-importScripts('export-libs.js?v=260')
+importScripts('export-libs.js?v=3510')
 function cpu(canvas){
  const ctx=canvas.getContext('2d')
  if(!ctx)return null
@@ -46,9 +46,33 @@ async function get(path){
   try{const r=await fetch(path);if(!r.ok)throw Error();return await r.blob()}catch{if(retry===2)throw Error(path)}
  }
 }
+function restore35(meta,src){
+ const out=new Uint8Array(src.length)
+ let p=0
+ for(const [,n,m] of meta){
+  for(const [count,w] of [[3*n,2],[6*n,1],[m,n>65535?4:2]]){
+   let prev=0
+   for(let i=0;i<count;i++){
+    let x=src[p+i]
+    if(w>1)x|=src[p+i+count]<<8
+    if(w===4)x|=src[p+i+2*count]<<16|src[p+i+3*count]<<24
+    prev=(prev+((x>>>1)^-(x&1)))|0
+    let j=p+i*w
+    out[j]=prev
+    if(w>1)out[j+1]=prev>>>8
+    if(w===4){out[j+2]=prev>>>16;out[j+3]=prev>>>24}
+   }
+   p+=count*w
+  }
+ }
+ if(p!==src.length)throw Error('模型数据长度异常')
+ return out
+}
+
 async function mesh(k){
- const [meta,b64]=JSON.parse(await (await get('models/'+k+'.json?v=260')).text())
- const raw=fflate.gunzipSync(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)))
+ const [meta,b64,codec35]=JSON.parse(await (await get('models/'+k+'.json?v=3510')).text())
+ let raw=fflate.gunzipSync(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)))
+ if(codec35==='delta35')raw=restore35(meta,raw)
  let n=0,m=0,off=0
  for(const a of meta){n+=a[1];m+=a[2]}
  const arr=new Float32Array(9*n),idx=new Uint32Array(m),dv=new DataView(raw.buffer,raw.byteOffset,raw.byteLength)
@@ -311,6 +335,7 @@ clues.push(...["种皮深褐，种子一端较窄。", "胚根从种子一端突
 clues.push(...["长椭圆形种子。", "胚根突破种皮。", "两片子叶相对展开。", "第一片有棱角的真叶展开。", "两片真叶分处不同节位。", "节间拉长，卷须可见。", "主蔓继续伸长。", "叶腋出现花蕾。", "花冠后方带有细长的下位子房。", "幼果伸长，花冠萎蔫。", "瓜条增粗，表面有瘤点。", "下部瓜达到示意采收大小。", "已采下部节位不再挂瓜。", "上部仍有新叶和幼瓜。", "浅褐色小种子。", "胚根从种子一端伸出。", "两片子叶展开。", "真叶开始展开。", "复叶轮廓逐渐清楚。", "节间伸长，叶片增多。", "主茎侧方出现第一花序。", "靠近主茎的花先开放。", "同一花序可见小青果和花。", "果梗弯曲，青果逐渐变大。", "下层果实饱满，仍呈绿色。", "同一果穗开始出现橙色果。", "首穗部分果实转红。", "下层红果和上层青果并存。", "扁平种子呈浅黄色。", "胚根伸出种皮。", "子叶呈对生状。", "子叶上方出现真叶。", "真叶增至两片。", "叶片增加，叶形渐尖。", "主茎节数增加。", "首次分叉处出现花蕾。", "白色花冠展开。", "第一分叉处形成幼椒。", "下垂幼椒逐渐变长。", "绿色果实达到示意采收大小。", "部分果面由绿转红。", "下部红椒和上部青椒并存。"])
 clues.push(...["种实细小，表面有纵棱。", "胚根自一端伸出。", "子叶成对展开。", "新叶从植株中心长出。", "两片真叶先后展开。", "叶柄从基部向外展开。", "叶片增多，根群展开。", "心叶和外叶开始分层。", "叶丛扩大，外叶向外斜伸。", "叶柄长度增长明显。", "叶柄成束，心叶继续伸长。", "肉质叶柄下部加宽。", "外层叶柄长而舒展。", "多枚肉质叶柄组成叶丛。", "种实扁长，两端较窄。", "浅色胚根伸出。", "一对子叶展开。", "中间出现第一片真叶。", "两片真叶先后展开。", "叶片集中于短茎上。", "外叶逐渐展开。", "叶丛覆盖茎基部。", "叶丛向上抬高，茎开始拉长。", "叶片间可见新伸长的茎段。", "茎中下部开始增粗。", "地上茎逐渐呈柱状。", "下部茎段外露，顶端仍有心叶。", "肉质茎长成，上部叶丛保留。", "种子近球形，种皮呈褐色。", "胚根从种皮中伸出。", "两片子叶向外伸展。", "第一片较宽的真叶展开。", "两片真叶逐渐展开。", "外叶张开，叶脉可辨。", "外叶扩展，中心尚未形成叶球。", "内叶开始向上弯曲。", "内叶向内靠拢，顶部仍敞开。", "内叶互相覆盖形成小叶球。", "叶球轮廓逐渐清楚。", "内叶继续包叠，叶球增大。", "顶部基本闭合。", "叶球紧实，外叶仍向外展开。"])
 clues.push('单粒近圆，腹面可见浅色胚区。','胚芽鞘和胚根分别向上、向下伸长。','芽鞘突破土表，初生根继续向下。','三片叶露出叶领，心叶尚卷合。','可见五个叶领，节根发育。','新叶陆续展开，内部开始形成幼穗。','节间拉长，株高明显增加。','最后一片叶的尖端露出。','旗叶鞘鼓起，穗未外露。','穗从上部叶鞘中抽出。','花药外露，开花由上向下推进。','籽粒开始充实，穗部以黄绿色为主。','籽粒趋于饱满，逐渐转色。','籽粒基部可见黑层，叶片逐渐衰老。')
+clues.push('谷粒被稃壳包裹，胚端尚未见根芽。','胚根先伸长，胚芽鞘向上生长。','短宽第一叶展开，中央新叶尚细窄。','可辨三片展开叶，第一叶较短。','第五片叶展开，茎基节根增多。','基部出现分蘖，主茎与分蘖各有新叶。','节间伸长，幼穗分化需剖检确认。','最上方的旗叶已经展开。','旗叶鞘膨大，谷穗尚未完全露出。','谷穗伸出叶鞘，穗轴较直。','小穗间可见外露的花药和柱头。','穗颈开始明显弯曲，需取粒核实乳熟。','籽粒趋于饱满，稃壳逐渐转黄。','穗部转为黄褐色，穗颈弯垂程度随品种而异。')
 async function card(row,o){
  const [k,c,s,f,q,,n]=row,j=o.stages.findIndex(r=>r[0]===k),i=j%14,other=i===0?j+1:j-1
  const page=new OffscreenCanvas(1488,2105),x=page.getContext('2d'),ink='#103f34',green='#176b50',muted='#48695d'
@@ -331,10 +356,10 @@ async function card(row,o){
  label(c+' · '+s,90,282,78,700,ink,965)
  label(k.toUpperCase(),1120,272,42,600,green,280)
  const part=['grain','head','layers','heart','shaft','bundle','stalk','longleaf','wrapper','fruitset','cluster','coil','lamina','capsule','chain','swelling','soilview','roots','opened','flower','pegview','axil','raceme','four','trifoliate','rosette','nodules','tiller','collars','v1','macro','boot','fill','press','section-drop','section','young','ear','blade'].find(p=>o.assets[k+'-'+p])
- const main=await createImageBitmap(await get('img/'+k+'.webp?v=260'))
+ const main=await createImageBitmap(await get('img/'+k+'.webp?v=3510'))
  x.drawImage(main,66,375,765,765)
  if(part){
-  const detail=await createImageBitmap(await get('img/'+k+'-'+part+'.webp?v=260'))
+  const detail=await createImageBitmap(await get('img/'+k+'-'+part+'.webp?v=3510'))
   x.drawImage(detail,892,405,504,504);detail.close()
  }else{
   const [a,b]=({'rice-03':[.48,.55],'wheat-03':[.50,.52],'maize-08':[.5,.19]})[k]||[.5,.5]
@@ -354,7 +379,7 @@ async function card(row,o){
  const cells=qr.getModuleCount(),u=Math.floor(254/(cells+8)),side=u*(cells+8),x0=Math.round(1250-side/2),y0=Math.round(1880-side/2)
  rect('#fff',x0,y0,side,side)
  for(let a=0;a<cells;a++)for(let b=0;b<cells;b++)if(qr.isDark(a,b))rect('#091e18',x0+u*(b+4),y0+u*(a+4),u,u)
- }else{label((j>=210?'禾谷图鉴 · 高粱     ':j>=168?'禾谷图鉴 · 第五辑     ':j>=126?'禾谷图鉴 · 第四辑     ':j>=84?'禾谷图鉴 · 第三辑     ':j>=42?'禾谷图鉴 · 第二辑     ':'禾谷图鉴 · 第一辑     ')+k.toUpperCase(),125,1980,29,500,muted)}
+ }else{label((j>=224?'禾谷图鉴 · 谷子    ':j>=210?'禾谷图鉴 · 高粱     ':j>=168?'禾谷图鉴 · 第五辑     ':j>=126?'禾谷图鉴 · 第四辑     ':j>=84?'禾谷图鉴 · 第三辑     ':j>=42?'禾谷图鉴 · 第二辑     ':'禾谷图鉴 · 第一辑     ')+k.toUpperCase(),125,1980,29,500,muted)}
  label('木易的田间工具箱 出品',1080,2077,26,500,muted,320)
  label('教学模型示意　 ·　 局部与整株比例不同　 ·　 图鉴序号仅表示本站展示顺序',90,2077,27,400,muted)
  return page.convertToBlob({type:'image/jpeg',quality:.94})
@@ -377,13 +402,8 @@ async function build(o){
  for(const [i,row] of rows.entries()){
   const [k,c,s]=row,base=(all?c+'/':'')+k.slice(-2)+'_'+c+'_'+s.replace(/[\\/:*?"<>|]/g,'-')
   const say=what=>postMessage({n:i,msg:(i+1)+' / '+rows.length+'　'+c+' · '+s+'　'+what})
-  if(models||kind==='blend'){
-   say('获取 Blender 模型')
-   const b=await get('blends/'+k+'.blend?v=260')
-   if(![40,31,66].includes(new Uint8Array(await b.slice(0,1).arrayBuffer())[0]))throw Error(k+'.blend?v=260')
-   if(!batch)return finish(b,'完整模型.blend')
-   await add(base+'.blend',b)
-  }
+  if(kind==='blend')throw Error('请使用下载窗口的 Blender 直链')
+  if(models&&i===0)await add('Blender-links.txt',new Blob([rows.map(([id])=>'https://github.com/ymuyi20-web/hegu-atlas/releases/download/assets-v35/'+id+'.blend').join('\r\n')]))
   let m
   if(models||['glb','obj','images'].includes(kind)||kind==='png'&&!o.snapshot){
    say('读取网格');m=await mesh(k);if(o.layer)m=isolate(m,o.layer)

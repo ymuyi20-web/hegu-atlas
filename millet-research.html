@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#193e2d">
+<title>谷子株型研究工作台 · 禾谷图鉴 V33</title>
+<style>
+:root{--green:#214a33;--light:#f3f6ee;--ink:#233c2b;--muted:#677c68;--line:#dce5d8;--mint:#e4efde;--gold:#c2a04e;--white:#fff;--radius:13px}
+*{box-sizing:border-box}body{margin:0;background:#eef2e9;font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;color:var(--ink);line-height:1.5;font-size:14px}button,select,input{font:inherit}button,select{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #c2a04e;outline-offset:3px}button:disabled{opacity:.48;cursor:wait}
+.top{background:#153c2a;color:#f7f8ef;padding:14px 0;border-bottom:5px solid #ccba68}.bar{max-width:1530px;margin:auto;padding:0 26px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;gap:12px;align-items:center}.mark{height:44px;width:44px;border-radius:12px;background:#dce9bf;color:#23482d;display:grid;place-items:center;font-size:24px;font-weight:700}.brand b{font-size:17px;letter-spacing:.05em}.brand small{display:block;color:#ccd9c3}.version{border:1px solid #95af87;padding:5px 10px;border-radius:30px;color:#e0e9d8;font-size:12px;white-space:nowrap}.wrap{max-width:1530px;margin:auto;padding:24px 26px 44px}
+.hero{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;padding:9px 0 20px}.kicker{font-size:12px;color:#6d9061;letter-spacing:.18em;font-weight:700}.hero h1{margin:5px 0 6px;font-size:31px;font-weight:800;letter-spacing:.04em}.hero p{margin:0;color:var(--muted);max-width:760px}.hero-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.button{background:white;border:1px solid #cddbc9;border-radius:8px;padding:9px 13px;color:var(--green);font-weight:600;white-space:nowrap}.button:hover{background:#e7efe0}.button.primary{background:#276139;color:white;border-color:#276139}.button.primary:hover{background:#1f502e}.button.minor{font-size:12px;padding:6px 9px}.panel{border:1px solid var(--line);background:var(--white);border-radius:var(--radius);padding:16px 18px}.panel h2{margin:0 0 3px;font-size:17px}.section-sub{color:var(--muted);font-size:12px;margin-bottom:11px}.common{display:grid;grid-template-columns:1.08fr 1.08fr 1.08fr 1.08fr;gap:15px}.control{background:#f7f9f4;padding:10px 12px;border-radius:10px;border:1px solid #e4eae0}.slide-row{display:flex;justify-content:space-between;align-items:baseline;gap:6px}.slide-row label{font-weight:650}.slide-row small{display:block;color:var(--muted);font-size:11px;font-weight:400}.slide-row output{font:700 15px system-ui;color:#31673e;white-space:nowrap}.control input[type=range],.tune input[type=range]{width:100%;accent-color:#3c7745;margin:7px 0 3px;cursor:pointer}.mini-ends{display:flex;justify-content:space-between;color:#859383;font-size:10px}.condition-info{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.fixed{display:flex;gap:8px;flex-wrap:wrap}.chip{background:#e8efdf;padding:5px 9px;border-radius:18px;font-size:12px;color:#4b684e}.chip strong{color:#274b37}.tips-buttons{display:flex;gap:6px;flex-wrap:wrap}
+.viewbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:19px 0 10px}.viewbar h2{font-size:20px;margin:0 0 2px}.viewbar p{margin:0;font-size:12px;color:var(--muted)}.view-controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.switch{display:flex;border:1px solid #ccd8c7;border-radius:9px;overflow:hidden;background:white}.switch button{border:0;background:white;color:var(--green);padding:8px 14px;font-weight:650}.switch button.active{background:#2a633c;color:white}.heat-toggle{display:flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap}.heat-toggle input{accent-color:#387c46}.legend{font-size:12px;color:#536953;margin:5px 0 10px;display:flex;gap:7px;align-items:center;flex-wrap:wrap}.legend[hidden]{display:none}.gradient{height:10px;width:110px;border-radius:5px;background:linear-gradient(90deg,#2b4b81,#2f9d8b,#f3cc59)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.scheme{background:#fff;border:1px solid #dbe3d7;border-radius:var(--radius);overflow:hidden;box-shadow:0 5px 13px #26452609}.card-head{display:flex;align-items:center;justify-content:space-between;padding:13px 14px 9px;gap:7px}.card-head h3{margin:3px 0 0;font-size:18px;line-height:1.15}.card-head select{border:1px solid #d1dfd0;border-radius:7px;background:#f6f8f3;color:#3d5d43;padding:7px;max-width:135px;font-size:12px}.case-label{font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;background:#e6f0e3;color:#477749;letter-spacing:.08em}.case-1{background:#f3ead6;color:#9b7735}.case-2{background:#eeebf5;color:#75649d}.scene{position:relative;margin:0 10px;border-radius:10px;overflow:hidden;background:#f5f7ef;border:1px solid #e4ebdf}.scene canvas{display:block;width:100%;height:315px;touch-action:none;cursor:grab}.scene canvas.dragging{cursor:grabbing}.scene-tag{position:absolute;bottom:5px;right:7px;font-size:10px;border-radius:8px;padding:3px 6px;background:#f2f5edda;color:#758574;pointer-events:none}.tune{padding:12px 15px 7px;border-bottom:1px solid #e6ece2}.tune .slide-row{margin:5px 0 0}.check-row{display:flex;gap:7px;align-items:center;color:#536f54;font-size:12px;flex-wrap:wrap;margin:4px 0 4px}.check-row input{accent-color:#397545}.check-row small{color:#839482}
+.metrics{padding:13px 15px 12px}.metric-top{display:flex;justify-content:space-between;align-items:center;gap:5px}.metric-top span{font-size:13px;font-weight:650}.metric-top strong{font:800 28px system-ui;color:#2d693e}.scheme:nth-child(2) .metric-top strong{color:#a98135}.scheme:nth-child(3) .metric-top strong{color:#7566a0}.stack{width:100%;height:12px;border-radius:7px;overflow:hidden;background:#e4e8dd;display:flex;margin:8px 0}.stack span{display:block;height:100%;transition:width .15s}.layer-values{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;color:#667b67;font-size:11px}.layer-values div{white-space:nowrap;display:flex;flex-wrap:wrap;align-items:center;gap:3px}.layer-values b{font-size:12px;color:#294b32}.layer-values i{height:7px;width:7px;border-radius:2px;display:inline-block}.metrics-2{display:grid;grid-template-columns:1fr 1fr;margin:10px 0 4px;gap:7px}.metrics-2>div{background:#f3f6ee;border:1px solid #e4ecde;padding:7px 9px;border-radius:8px}.metrics-2 span{color:#6c826b;font-size:11px;display:block}.metrics-2 b{font-size:18px;color:#3d6943}.map{margin:10px 0 0;color:#647a66;font-size:12px}.map canvas{display:block;width:100%;height:83px;border-radius:7px;margin-top:7px;image-rendering:pixelated}.map p{font-size:11px;margin:5px 0 0}.map summary{cursor:pointer}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:17px 0 13px}.summary>div{background:#e4eddf;border-radius:10px;border:1px solid #d4e1ce;padding:11px 14px}.summary span{font-size:11px;letter-spacing:.04em;color:#5c765d;display:block}.summary b{font:700 19px system-ui;color:#2c5937}
+.result{margin:14px 0;padding:15px}.result h2{font-size:17px;margin:0 0 5px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}thead th{background:#edf3e9;color:#57755a;padding:10px;text-align:right;font-size:11px;font-weight:700}thead th:first-child,thead th:nth-child(2){text-align:left}tbody td{border-bottom:1px solid #e4ebe0;text-align:right;padding:10px;color:#354f3b}tbody td:first-child,tbody td:nth-child(2){text-align:left}tbody small{color:#778b75}tbody tr:last-child td{border:0}.result-note{font-size:12px;color:#6f856f;margin:8px 0 0}.method{margin-top:14px;background:white;border:1px solid var(--line);border-radius:12px;padding:13px 17px;color:#49694e}.method summary{font-weight:700;cursor:pointer}.method p,.method li{font-size:13px;color:#58705a;line-height:1.7}.method a{color:#2b7540}.method strong{color:#284d30}.method ul{padding-left:20px}.foot{margin-top:25px;text-align:center;color:#849283;font-size:12px;line-height:1.7}.status{font-size:12px;color:#658363;display:block;padding:7px 0 0}.status.working{color:#ac8b40}.warn{display:flex;gap:9px;align-items:flex-start;padding:11px 14px;background:#fff5dc;border:1px solid #e8d9ab;border-radius:10px;color:#795f28;font-size:12px;margin-top:12px}.warn b{font-size:12px}
+@media(max-width:1100px){.wrap{padding:18px 18px 30px}.scene canvas{height:285px}.cards{gap:10px}.common{gap:10px}.hero h1{font-size:26px}.layer-values{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:740px){.wrap{padding:15px 12px 25px}.bar{padding:0 14px}.version{font-size:10px}.hero{display:block;padding-bottom:13px}.hero-actions{justify-content:flex-start;margin:13px 0 0}.hero h1{font-size:24px}.common{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr}.scene canvas{height:340px}.summary{grid-template-columns:1fr}.viewbar{align-items:flex-start;flex-direction:column}.card-head select{max-width:none}.chip{font-size:11px}.metrics-2{gap:12px}.layer-values{grid-template-columns:repeat(4,1fr)}.result{padding:12px}.panel{padding:12px}.hero p{font-size:13px}.layer-values div{display:block}.layer-values b{display:block;margin-top:2px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.tip-metrics{font-size:12px;line-height:1.65;color:#294c35;background:#edf5e7;border-radius:7px;padding:8px;margin:9px 0 0}#legend:not([hidden]){display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px;background:#fff;border-radius:10px;margin:10px 0;color:#294e44}
+#ramp32{height:12px;flex:1 1 125px;max-width:265px;border-radius:6px;background:linear-gradient(90deg,#2239a4,#009c79,#ffd124,#f97923,#c11d2e)}
+#ramp32.sci{background:linear-gradient(90deg,#321b6c,#285c94,#12948b,#6cc05b,#fee231)}
+.tools32{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:10px 0;font-size:13px}
+.tools32 label{display:flex;align-items:center;gap:5px}.tools32 select{padding:7px;border:1px solid #c7d9ca;border-radius:8px;background:white}
+#cards.focus32{grid-template-columns:1fr}#cards.focus32 .scheme:not(.picked32){display:none}#cards.focus32 .scene canvas{height:min(64vh,680px)}
+#tip32{position:fixed;z-index:500;pointer-events:none;background:#0c312d;color:white;font-size:13px;border-radius:8px;padding:9px 13px;box-shadow:0 3px 16px #0122}
+#legend[hidden]{display:none!important}
+</style><style>
+.layer-editor{margin:8px 0 4px;border:1px solid #d4e2cd;background:#f4f8ee;padding:8px 9px;border-radius:8px}.layer-editor summary{cursor:pointer;color:#2f643c;font-size:12px;font-weight:700}.layer-grid{display:grid;grid-template-columns:.72fr 1fr 1fr 1fr;gap:5px;align-items:center;margin:6px 0}.layer-grid span{font-size:10px;color:#687b66}.layer-grid label{font-weight:600;font-size:12px}.layer-grid input{width:100%;min-width:0;border:1px solid #c9d8c3;border-radius:5px;background:#fff;padding:5px;font-size:12px;color:#254932}.layer-grid input:disabled{color:#79877a;background:#eef2eb}.layer-tip{font-size:10px;color:#758875}
+.sweep{margin:15px 0 12px;padding:16px}.sweep-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.sweep-head h2{margin:0;font-size:18px}.sweep-head span{font-size:11px;color:#58765a;background:#e5eedf;border-radius:18px;padding:4px 9px}.sweep-controls{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 9px;align-items:center}.sweep-controls label{font-size:12px;color:#4e6b51}.sweep-controls input,.sweep-controls select{border:1px solid #c8d7c5;background:#f9fbf6;border-radius:6px;padding:8px 9px;font-size:12px;max-width:100%;color:#274b34}.sweep-inputs{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.sweep-inputs[hidden]{display:none!important}.sweep-controls input[type=number]{width:75px}.sweep-controls #spaces{width:180px}.sweep-chart{border:1px solid #e0e8dc;border-radius:9px;background:#fff;margin:10px 0;overflow:hidden}.sweep-chart canvas{display:block;width:100%;height:330px}.sweep-foot{font-size:12px;color:#547154;padding:7px 0}.sweep-status{font-size:12px;color:#648063}.sweep table td{font-size:12px}.sweep .scroll{max-height:350px}
+@media(max-width:740px){.sweep-controls{align-items:flex-start;gap:6px}.sweep-chart canvas{height:265px}.sweep{padding:11px}.layer-grid{grid-template-columns:.72fr 1fr 1fr 1fr}}
+#legend:not([hidden]){display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px;background:#fff;border-radius:10px;margin:10px 0;color:#294e44}
+#ramp32{height:12px;flex:1 1 125px;max-width:265px;border-radius:6px;background:linear-gradient(90deg,#2239a4,#009c79,#ffd124,#f97923,#c11d2e)}
+#ramp32.sci{background:linear-gradient(90deg,#321b6c,#285c94,#12948b,#6cc05b,#fee231)}
+.tools32{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:10px 0;font-size:13px}
+.tools32 label{display:flex;align-items:center;gap:5px}.tools32 select{padding:7px;border:1px solid #c7d9ca;border-radius:8px;background:white}
+#cards.focus32{grid-template-columns:1fr}#cards.focus32 .scheme:not(.picked32){display:none}#cards.focus32 .scene canvas{height:min(64vh,680px)}
+#tip32{position:fixed;z-index:500;pointer-events:none;background:#0c312d;color:white;font-size:13px;border-radius:8px;padding:9px 13px;box-shadow:0 3px 16px #0122}
+#legend[hidden]{display:none!important}
+</style></head><body>
+<header class="top"><div class="bar"><div class="brand"><div class="mark" aria-hidden="true">禾</div><div><b>禾谷图鉴 · HÉGǓ ATLAS</b><small>木易的田间工具箱 | 农学可视化研究</small></div></div><a href="index.html" style="color:white">返回图鉴</a><span class="version">V33.0 · 叶形曲率研究版　·　沿用 V32 叶形参数</span></div></header>
+<main class="wrap">
+<div class="hero"><div><div class="kicker">作物株型与冠层光环境</div><h1>谷子株型研究工作台</h1><p>三方案独立调节上、中、下层叶姿，固定茎高与单株叶面积，比较同一条件下的群体直射光截获，并进行密度梯度和理想日照时段试验。</p></div><div class="hero-actions"><button class="button" id="resetAll">恢复默认</button><button class="button" id="csv">导出数据 CSV</button><button class="button primary" id="png">导出当前对比图 PNG</button></div></div>
+<section class="panel"><h2>01 · 共同试验条件</h2><div class="section-sub">三组参数共用行株距、太阳位置和叶面积：一次只改变株型参数，避免混杂变量。</div>
+<div class="common">
+<div class="control"><div class="slide-row"><label for="row">行距</label><output id="row-out"></output></div><input id="row" type="range" min="18" max="60" step="1"><div class="mini-ends"><span>18 cm</span><span>60 cm</span></div></div>
+<div class="control"><div class="slide-row"><label for="plant">株距</label><output id="plant-out"></output></div><input id="plant" type="range" min="4" max="25" step="1"><div class="mini-ends"><span>4 cm</span><span>25 cm</span></div></div>
+<div class="control"><div class="slide-row"><label for="sun">太阳高度角</label><output id="sun-out"></output></div><input id="sun" type="range" min="20" max="90" step="1"><div class="mini-ends"><span>20°</span><span>90°</span></div></div>
+<div class="control"><div class="slide-row"><label for="azimuth">太阳方位角</label><output id="azimuth-out"></output></div><input id="azimuth" type="range" min="0" max="359" step="1"><div class="mini-ends"><span>北 0°</span><span>东90° · 南180°</span></div></div>
+</div><div class="condition-info"><div class="fixed"><span class="chip">密度 <strong id="density">—</strong></span><span class="chip"><strong id="mu">—</strong></span><span class="chip">叶面积 <strong id="leaf-area">—</strong></span><span class="chip">LAI <strong id="lai">—</strong></span><span class="chip">抽穗期 · 9片代表叶</span></div>
+<div class="tips-buttons"><button class="button minor" id="dense">加密条件</button><button class="button minor" id="wide">稀植条件</button><button class="button minor" id="noon">高太阳角</button></div></div>
+</section>
+<div class="viewbar"><div><h2>02 · <span id="view-label">群体对比</span></h2><p>基准夹角从竖直向上茎轴量起，越小越直立；披垂度越高，叶身弧线越明显；弯曲起点可以控制叶基之后多长才开始弯曲。单株视图切换展示，光照数值仍是群体模拟。</p></div>
+<div class="view-controls"><div class="switch"><button id="individual" aria-pressed="false">单株</button><button id="group" aria-pressed="true">群体</button></div><label class="heat-toggle"><input type="checkbox" id="heat"> 受光着色</label><button class="button minor" id="resetView">复位视角</button></div></div>
+<div class="tools32">
+<select id="focus32" aria-label="放大方案"><option value="-1">三方案并排</option><option value="0">放大方案 A</option><option value="1">放大方案 B</option><option value="2">放大方案 C</option></select>
+<button class="button minor" id="top32">俯视</button><button class="button minor" id="side32">侧视</button><button class="button minor" id="angle32">斜视</button>
+<label><input type="checkbox" id="cut32">隐藏上三叶（仅改变显示）</label></div>
+<div class="legend" id="legend" hidden><strong>叶段直射受光</strong> 0% <span id="ramp32"></span> 100%
+<select id="palette32" aria-label="选择色带"><option>高对比色带</option><option>连续科研色带</option></select><button class="button minor" id="seg32">导出叶段 CSV</button>
+<small style="flex-basis:100%">每片叶按长度分为 5 段。移到或轻点叶片查看该段首先截获直射光的投影样本比例。灰色表示无样本。采用 3 × 3 周期单元，5 × 5 为展示范围。数值不代表实测光强。</small></div>
+<div id="tip32" hidden></div>
+<div class="cards" id="cards"></div>
+<span class="status" id="status" role="status" aria-live="polite">正在初始化…</span>
+<div class="summary"><div><span>此条件下 · 直射光截获最高</span><b id="best-total">—</b></div><div><span>此条件下 · 进入下层的比例最高</span><b id="best-low">—</b></div><div><span>此条件下 · 下层叶片截获最多</span><b id="best-lower">—</b></div></div>
+<section class="result panel"><h2>03 · 冠层光环境对比</h2><div class="section-sub">百分比以照射到周期单元的直射光为100%，上、中、下层截获与地面透过之和为100%。</div>
+<div class="scroll"><table><thead><tr><th>方案</th><th>叶角 / 披垂 / 弯始%</th><th>LAI</th><th>总截获</th><th>上层</th><th>中层</th><th>下层</th><th>地面透过</th></tr></thead><tbody id="resultBody"></tbody></table></div><p class="result-note">进入下层 = 未被上层和中层叶片首次截获的比例。高透光率也可能意味着地面漏光更多，不应将其单独当作最优株型。</p></section>
+<section class="panel sweep"><div class="sweep-head"><h2>04 · 变量梯度与理想日照时段试验</h2><span id="sweep-status-pill">未计算</span></div>
+<div class="section-sub">保持现有三方案株型不变，扫描株距或当地太阳时。每个试验点独立计算，避免只看一个种植密度或单一太阳角度。</div>
+<div class="sweep-controls"><label>试验模式 <select id="sweepType"><option value="density">密度梯度（固定行距）</option><option value="sun">理想日照时段（固定密度）</option></select></label>
+<div class="sweep-inputs" id="densityInputs"><label>株距梯度（cm） <input id="spaces" type="text" value="4,6,8,10,14,20" aria-label="株距梯度列表"></label></div>
+<div class="sweep-inputs" id="solarInputs" hidden><label>纬度（°N） <input id="latitude" type="number" value="31" min="0" max="60"></label><label>年积日 <input id="doy" type="number" value="172" min="1" max="365"></label></div>
+<button id="runSweep" class="button primary">运行梯度试验</button>
+<label>纵轴指标 <select id="sweepMetric"><option value="total">直射光总截获率</option><option value="throughMiddle">进入下层比例</option><option value="lower">下层叶片截获率</option><option value="ground">地面透过率</option></select></label>
+<button id="sweepCSV" class="button" disabled>导出梯度 CSV</button><button id="sweepPNG" class="button" disabled>导出曲线图</button></div>
+<div id="sweepStatus" class="sweep-status" role="status" aria-live="polite">尚未运行；请点击运行梯度试验。</div>
+<div class="sweep-chart"><canvas id="sweepChart" width="1000" height="420" aria-label="变量梯度对比曲线"></canvas></div>
+<div class="sweep-foot" id="sweepInsight">图表纵轴按0–100%，建议对比总截获、下层透光及地面透过的权衡。</div>
+<div class="scroll"><table><thead><tr><th>试验点</th><th>密度或太阳位置</th><th>总截获 A / B / C</th><th>进入下层 A / B / C</th><th>下层截获 A / B / C</th><th>此点总截获最高</th><th>操作</th></tr></thead><tbody id="sweepBody"></tbody></table></div>
+<p class="result-note">密度梯度固定行距、只调株距，LAI随单位面积株数变化；全部处理单株叶面积相同。日照时段按纬度、年积日和当地太阳时计算太阳位置，不输入天气，使用理想直射加权结果；不等同真实全天PAR或净光合量。</p></section>
+<div class="warn"><b>科研边界：</b><span>这里模拟的是叶片几何遮挡和直射光首次截获。没有使用真实谷子品种的光响应曲线、叶片透射、漫射或逐日气象数据，不能据此直接断言光合速率、冠层同化量或产量。叶夹角和披垂度预设不是实测品种数据。</span></div>
+<details class="method"><summary>模型方法与参考资料</summary>
+<p><strong>几何构建：</strong>基于谷子参数化建模，使用独立的抽穗期代表株，9片可辨认叶、相同叶位、叶长、单株叶面积、茎高和穗高。每次改变基准角度或披垂度时迭代调整叶片宽度，使三角网格实际表面积保持一致。分层模式可分别调节上、中、下层三个叶位组的基准夹角、披垂与弯曲起点；默认自动分层不改变叶量，具体叶位保留少量固定角度差异。画面中的5×5群体仅用于形态观察。</p>
+<p><strong>光线计算：</strong>以3×3株的周期重复冠层消减有限小区边界效应；按太阳高度、方位，将每个叶片三角网格沿光线方向投影到水平面，求每个采样点最高的叶片相交位置。按冠层1/3和2/3高度划分三层，统计直射光首次截获及地面透过。显示的是模拟几何的数值，不是实测。叶片设为完全不透明，茎穗遮光未计入，也不模拟高密度诱发的叶片形态适应或植株机械互斥。梯度试验采用88×88采样格。</p>
+<p><strong>披垂度：</strong>0表示叶片中心线基本维持基部倾角；100对应向叶尖累计附加偏转约110°，150为扩展试验范围（约165°的请求值），强披垂区增大叶身中段的弯曲，而非只改变末端倾角。弯曲起点为0–65%的叶长位置。实际偏转至多使叶尖接近竖直向下，且低位叶片接近土面时自动限幅，避免穿土与向茎轴回折；显示三叶位组内叶尖相对叶基的平均高度及限幅叶数。叶位存在固定潜在差异，各处理采用同样的随机方位方案，不引入不同植株的随机叶面积。若想预测碳同化，后续需引入谷子（C4）叶片光响应/气体交换参数、实际LAI/叶倾角分布、光量子通量、直漫射比例及野外校准。</p>
+<ul><li><a href="https://www.upov.int/documents/d/upov/tg-documents-en-tg289.pdf" target="_blank" rel="noopener">UPOV TG/289 谷子品种性状指南</a>（谷子形态参考）</li><li><a href="https://efloras.org/florataxon.aspx?flora_id=2&taxon_id=200026272" target="_blank" rel="noopener">Flora of China：Setaria italica</a>（叶、穗和形态变化范围）</li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6487591/" target="_blank" rel="noopener">3dCAP 水稻冠层三维结构与光合模型研究</a>（功能结构植物模型与光线追踪方法参考，未复制水稻生理参数）</li><li><a href="https://acsess.onlinelibrary.wiley.com/doi/abs/10.2134/agronj2003.1465" target="_blank" rel="noopener">玉米冠层结构和光截获研究</a>（株型、行距及密度交互作用）</li></ul></details>
+<footer class="foot">禾谷图鉴 V33 · 木易的田间工具箱出品<br>本页研究试验版可离线运行，照片不会被上传。所有参数可修改，模拟结果仅用于探索、教学及研究假设。</footer>
+</main>
+<script>/* 禾谷图鉴 V33 · 谷子株型研究工作台
+ * Native geometric model and periodic direct-beam rasterization.
+ * Model units m, Y vertical; Z north/along crop rows, X east/across rows.
+ * All configurations use identical leaf length, surface area, node positions,
+ * culm and panicle dimensions. Only blade base angle and distal curvature vary.
+ * This is a relative geometric interception model, not a carbon-gain model.
+ */
+(function(root){
+'use strict';
+const PI=Math.PI, DEG=PI/180, clamp=(x,a,b)=>Math.min(Math.max(x,a),b);
+const vadd=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const vsub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const vmul=(a,k)=>a.map(x=>x*k);
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const norm=a=>Math.hypot(...a);
+const unit=a=>vmul(a,1/Math.max(1e-12,norm(a)));
+const VERTICAL=[0,1,0];
+const STEM=.865, CANOPY=1.015, NLEAF=9, TILE=3, GRID=192;
+const heights=[.08,.14,.22,.31,.40,.51,.62,.72,.81];
+const lengths=[.17,.23,.28,.33,.37,.35,.30,.24,.17];
+const widths=[.012,.016,.020,.023,.024,.023,.019,.016,.012];
+const profiles=[
+ {name:'直立型',angle:22,droop:22,layered:false},
+ {name:'半披散型',angle:42,droop:48,layered:false},
+ {name:'披散型',angle:65,droop:75,layered:false},
+ {name:'上直下披型',angle:42,droop:48,layered:true},
+ {name:'成熟强披垂型',angle:32,droop:150,bend:4,layered:false}
+];
+const typeColors=['#49794e','#af8939','#7568a0'];
+const defaultSettings={row:25,plant:6,sun:60,azimuth:150,grid:192,heat:false,view:'group'};
+const areaTri=(a,b,c)=>norm(cross(vsub(b,a),vsub(c,a)))*.5;
+function planeArea(points,segments,wide){
+ let sum=0;
+ for(let i=0;i<segments;i++) for(let j=0;j<wide-1;j++){
+  const a=points[i*wide+j],b=points[i*wide+j+1],c=points[(i+1)*wide+j],d=points[(i+1)*wide+j+1];
+  sum+=areaTri(a,b,c)+areaTri(b,d,c)
+ }
+ return sum;
+}
+const azOffset=[0.13,-.08,.12,-.03,.08,-.09,.05,-.04,.03];
+function leafBase(i){return [0,heights[i],0]}
+function leafParams(profile,i){
+ // Same profile on every plant; deterministic leaf-rank offsets within a plant.
+ let angle=profile.angle,drop=profile.droop,bend=profile.bend??0;
+ if(Array.isArray(profile.layers)&&profile.layers.length===3){
+  const part=profile.layers[Math.min(2,Math.floor(i/3))];angle=+part.angle;drop=+part.droop;bend=part.bend??bend;
+ }else if(profile.layered){
+  const t=i/(NLEAF-1);
+  angle+=24*(1-2*t);drop+=28*(1-2*t);
+ }
+ return {angle:clamp(angle+(i<2?5:i>=7?-4:0),5,88),droop:clamp(drop,0,150),bend:clamp(bend,0,65)};
+}
+function layerValues(p){
+ if(Array.isArray(p.layers)&&p.layers.length===3)return p.layers.map(x=>({angle:+x.angle,droop:+x.droop,bend:+(x.bend??p.bend??0)}));
+ return [1,4,7].map(i=>{if(!p.layered)return {angle:p.angle,droop:p.droop,bend:p.bend??0};
+  const t=i/(NLEAF-1);return {angle:clamp(Math.round(p.angle+24*(1-2*t)),10,80),droop:clamp(Math.round(p.droop+28*(1-2*t)),0,150),bend:p.bend??0}});
+}
+function layerText(p){const L=layerValues(p);if(p.layers)return '上 '+L[2].angle+'/'+L[2].droop+'/'+L[2].bend+' · 中 '+L[1].angle+'/'+L[1].droop+'/'+L[1].bend+' · 下 '+L[0].angle+'/'+L[0].droop+'/'+L[0].bend;return '叶角 '+p.angle+'° / 披垂 '+p.droop+' / 弯始 '+(p.bend??0)+'%'+(p.layered?' · 分层':'');}
+function leafGrid(i,profile,rotation,segments=24,wide=5,widthFactor=1){
+ const param=leafParams(profile,i),az=rotation+(i%2)*PI+azOffset[i],
+ dir=[Math.sin(az),0,Math.cos(az)],side=[Math.cos(az),0,-Math.sin(az)],
+ L=lengths[i],W=widths[i]*widthFactor,theta0=param.angle*DEG,requestedDroop=param.droop*1.10*DEG;
+ // 0% starts progressive bending at base, later positions reserve an initially straight section.
+ const bendStart=param.bend/100,extra=clamp((param.droop-100)/50,0,1),shape=t=>{const q=clamp((t-bendStart)/(1-bendStart),0,1);return (1-extra)*Math.pow(q,1.55)+extra*(q*q/(q*q+Math.pow(1-q,3)));};
+ const maxSafeBend=Math.max(0,178*DEG-theta0);
+ function path(bend){
+  const a=[leafBase(i)];
+  for(let j=1;j<=segments;j++){
+   const t=(j-.5)/segments,theta=theta0+bend*shape(t);
+   a.push(vadd(a[j-1],vmul(vadd(vmul(dir,Math.sin(theta)),vmul(VERTICAL,Math.cos(theta))),L/segments)));
+  }
+  return a;
+ }
+ let droop=Math.min(requestedDroop,maxSafeBend),centers=path(droop),points=[],groundLimited=false;
+ // Low-leaf ground clearance: preserve arc length, limit infeasible bending.
+ if(Math.min(...centers.map(p=>p[1]))<.017){groundLimited=true;let lo=0,hi=droop;for(let k=0;k<14;k++){const m=(lo+hi)/2;if(Math.min(...path(m).map(p=>p[1]))>=.017)lo=m;else hi=m}droop=lo;centers=path(droop);}
+ param.effectiveDroop=droop/DEG/1.1;param.groundLimited=groundLimited;param.angleLimited=requestedDroop>maxSafeBend+1e-8;param.tipDeltaCm=(centers.at(-1)[1]-centers[0][1])*100;
+ for(let j=0;j<=segments;j++){
+  const t=j/segments,theta=theta0+droop*shape(t),n=vadd(vmul(VERTICAL,Math.sin(theta)),vmul(dir,-Math.cos(theta)));
+  // Linear-lanceolate leaf, at the base narrow collar and tip taper.
+  const w=.5*W*(.30+.70*(1-Math.exp(-14*t)))*Math.pow(Math.max(.00001,1-Math.pow(t,1.4)),.65);
+  const twist=.27*Math.sin(4.2*t+i*.62)*t*(1-.25*t);
+  const side2=vadd(vmul(side,Math.cos(twist)),vmul(n,Math.sin(twist)));
+  const n2=vadd(vmul(n,Math.cos(twist)),vmul(side,-Math.sin(twist)));
+  for(let k=0;k<wide;k++){
+   const f=-1+2*k/(wide-1);
+   const fold=Math.abs(f)*(.21-.12*t)+.028*Math.sin(29*t+i+5*f)*Math.pow(Math.abs(f),3);
+   points.push(vadd(centers[j],vadd(vmul(side2,w*f),vmul(n2,w*fold))));
+  }
+ }
+ const area=planeArea(points,segments,wide);
+ return {points,centers,area,segments,wide,leaf:i,params:param};
+}
+// Reference areas measured on the same finite geometric mesh at common reference angle.
+const referenceArea=lengths.map((_,i)=>leafGrid(i,profiles[1],0,24,5).area);
+const LEAF_AREA=referenceArea.reduce((a,b)=>a+b,0);
+function leaf(i,profile,rotation=0,segments=24,wide=5){
+ // Iterative width scale preserves actual triangulated leaf surface area
+ // even when curvature changes. Length and centerline nodes remain fixed.
+ let f=1,g;
+ for(let k=0;k<5;k++){
+  g=leafGrid(i,profile,rotation,segments,wide,f);
+  const err=(g.area-referenceArea[i])/referenceArea[i];
+  if(Math.abs(err)<0.00005)break;
+  f*=referenceArea[i]/g.area;
+ }
+ return g;
+}
+function plant(profile,rotation=0,segments=24,wide=5){
+ const leaves=Array.from({length:NLEAF},(_,i)=>leaf(i,profile,rotation,segments,wide));
+ return {leaves,area:leaves.reduce((a,l)=>a+l.area,0),rotation};
+}
+function triangles(g,pos=[0,0,0],leafId=0){
+ const pts=g.points.map(p=>vadd(p,pos)),out=[];
+ for(let i=0;i<g.segments;i++)for(let j=0;j<g.wide-1;j++){
+  const a=pts[i*g.wide+j],b=pts[i*g.wide+j+1],c=pts[(i+1)*g.wide+j],d=pts[(i+1)*g.wide+j+1];
+  out.push({p:[a,b,c],id:leafId,section:Math.floor(i*5/g.segments)},{p:[b,d,c],id:leafId,section:Math.floor(i*5/g.segments)});
+ }
+ return out;
+}
+function orientation(r,c){
+ // 3x3 azimuth array repeats periodically; identical across compared phenotypes.
+ const orientations=[.13,2.39,4.21,1.53,3.71,5.33,.88,3.13,4.86];
+ return orientations[((r%TILE+TILE)%TILE)*TILE+((c%TILE+TILE)%TILE)];
+}
+function rayProject(verts,sun,azim){
+ const e=sun*DEG,a=azim*DEG;
+ const dx=Math.sin(a)*Math.cos(e)/Math.sin(e),dz=Math.cos(a)*Math.cos(e)/Math.sin(e);
+ return verts.map(p=>[p[0]-p[1]*dx,p[2]-p[1]*dz,p[1]]);
+}
+function raster(tris,periodX,periodZ,sun,azim,N=GRID,canopyHeight=CANOPY,nids=NLEAF*TILE*TILE){
+ if(!(periodX>0&&periodZ>0&&sun>=10&&sun<=90&&N>=16))throw Error('Invalid simulation parameters');
+ const n=N*N,hits=new Float64Array(n).fill(-1e9),owner=new Int32Array(n).fill(-1);
+ const potential=new Uint32Array(nids),visible=new Uint32Array(nids);
+ const part=new Int8Array(n),den=new Uint32Array(nids*5),num=new Uint32Array(nids*5);
+ const mod=(x,m)=>(x%m+m)%m;
+ for(const t of tris){
+  const [[x0,z0,y0],[x1,z1,y1],[x2,z2,y2]]=rayProject(t.p,sun,azim).map(p=>[p[0]/periodX*N,p[1]/periodZ*N,p[2]]);
+  const dx1=x1-x0,dz1=z1-z0,dx2=x2-x0,dz2=z2-z0,det=dx1*dz2-dz1*dx2;
+  if(Math.abs(det)<1e-10)continue;
+  const a=Math.ceil(Math.min(x0,x1,x2)-.5),b=Math.floor(Math.max(x0,x1,x2)-.5);
+  const c=Math.ceil(Math.min(z0,z1,z2)-.5),d=Math.floor(Math.max(z0,z1,z2)-.5);
+  for(let j=c;j<=d;j++)for(let i=a;i<=b;i++){
+   const px=i+.5-x0,pz=j+.5-z0, u=(px*dz2-pz*dx2)/det, v=(dx1*pz-dz1*px)/det;
+   if(u< -1e-8||v< -1e-8||u+v>1+1e-8)continue;
+   const k=mod(j,N)*N+mod(i,N),height=y0+u*(y1-y0)+v*(y2-y0);
+   if(t.id>=0&&t.id<nids){potential[t.id]++;den[t.id*5+(t.section||0)]++}
+   if(height>=0&&height>hits[k]){hits[k]=height;owner[k]=t.id;part[k]=t.section||0}
+  }
+ }
+ const layers=[0,0,0],maps=new Uint8Array(n);let ground=0;
+ for(let i=0;i<n;i++){
+  if(owner[i]<0){ground++;maps[i]=0;continue}
+  const layer=hits[i]>=canopyHeight*2/3?0:hits[i]>=canopyHeight/3?1:2;
+  layers[layer]++;maps[i]=3-layer;
+  if(owner[i]<nids){visible[owner[i]]++;num[owner[i]*5+part[i]]++}
+ }
+ const pct=layers.map(x=>100*x/n),gp=100*ground/n,ratio=Array.from(visible,(x,i)=>potential[i]?clamp(x/potential[i],0,1):0);
+ return {total:100-gp,top:pct[0],middle:pct[1],lower:pct[2],ground:gp,
+  throughTop:100-pct[0],throughMiddle:100-pct[0]-pct[1],
+  ratio,den,num,sectionRatio:Array.from(den,(x,i)=>x?num[i]/x:null),maps,grid:N,potential:Array.from(potential),visible:Array.from(visible),samples:n};
+}
+function simulate(profile,p,grid=p.grid||GRID){
+ const row=p.row/100,space=p.plant/100,tri=[];
+ let leafId=0,totalArea=0,geo=null;
+ for(let r=0;r<TILE;r++)for(let c=0;c<TILE;c++){
+  const pl=plant(profile,orientation(r,c),20,5);
+  totalArea+=pl.area;
+  if(!geo){const ms=pl.leaves.map(l=>l.params);const tip=ms.map(v=>v.tipDeltaCm);
+   geo={tipLayers:[0,1,2].map(j=>tip.slice(j*3,j*3+3).reduce((a,b)=>a+b,0)/3),meanTipDelta:tip.reduce((a,b)=>a+b,0)/tip.length,groundLimited:ms.filter(v=>v.groundLimited).length,angleLimited:ms.filter(v=>v.angleLimited).length,effectiveDroop:ms.reduce((a,b)=>a+b.effectiveDroop,0)/ms.length}}
+
+  for(const l of pl.leaves)tri.push(...triangles(l,[(r+.5)*row,0,(c+.5)*space],leafId++));
+ }
+ const res=raster(tri,TILE*row,TILE*space,p.sun,p.azimuth,grid,CANOPY,TILE*TILE*NLEAF);
+ return {...res,...geo,density:1/(row*space),perMu:666.6666667/(row*space),lai:totalArea/(TILE*row*TILE*space),area:totalArea/(TILE*TILE),triangles:tri.length};
+}
+function displayColor(i,heat,ratio,v){
+ if(!heat){
+  const base=i<2?[116,153,72]:i>6?[95,154,65]:[66,128,57];
+  return base.map(x=>Math.round(clamp(x*v,0,255)))
+ }
+ if(ratio==null)return [149,155,163];
+ const ramp=v===2?[[50,27,108],[40,92,148],[18,148,139],[108,192,91],[254,226,49]]:[[34,57,164],[0,156,121],[255,209,36],[249,121,35],[193,29,46]];
+ const t=clamp(ratio,0,1)*4,j=Math.min(3,Math.floor(t));
+ return ramp[j].map((x,k)=>Math.round(x+(ramp[j+1][k]-x)*(t-j)));
+}
+const hex=x=>'rgb('+x.join(',')+')';
+function projector(w,h,orbit,bounds){
+ const yaw=orbit.yaw,pitch=orbit.pitch,cp=Math.cos(pitch),sp=Math.sin(pitch);
+ const R=[Math.cos(yaw),0,-Math.sin(yaw)],F=[Math.sin(yaw),0,Math.cos(yaw)];
+ function raw(p){return [dot(p,R),p[1]*cp-dot(p,F)*sp,dot(p,F)*cp+p[1]*sp]}
+ const corners=[];
+ for(const x of [-bounds.x,bounds.x])for(const z of [-bounds.z,bounds.z])for(const y of [0,bounds.y])corners.push(raw([x,y,z]));
+ let lo=[Math.min(...corners.map(x=>x[0])),Math.min(...corners.map(x=>x[1]))],hi=[Math.max(...corners.map(x=>x[0])),Math.max(...corners.map(x=>x[1]))];
+ const scale=Math.min((w-40)/(hi[0]-lo[0]),(h-55)/(hi[1]-lo[1]))*clamp(orbit.zoom||1,.75,1.6),
+ cx=(hi[0]+lo[0])/2,cy=(hi[1]+lo[1])/2;
+ return {project(p){const a=raw(p);return [w/2+(a[0]-cx)*scale,h/2-(a[1]-cy)*scale+3,a[2]]},scale};
+}
+function render(ctx,w,h,profile,p,res,orbit={yaw:.62,pitch:.17,zoom:1},opts={}){
+ let group=p.view==='group';const number=group?(opts.size||5):1,
+ row=p.row/100,space=p.plant/100,
+ bounds={x:group?(number-1)*row/2+.33:.39,z:group?(number-1)*space/2+.30:.39,y:CANOPY+.03};
+ const {project,scale}=projector(w,h,orbit,bounds);
+ const light=unit([.4,1,.5]),faces=[];
+ ctx.clearRect(0,0,w,h);ctx.fillStyle='#f5f7ef';ctx.fillRect(0,0,w,h);
+ function face(pts,col,line=false,info=null){
+  let a=pts.map(project),d=a.reduce((s,x)=>s+x[2],0)/a.length;
+  faces.push({a,col,d,line,info});
+ }
+ function stroke3(pts,color,width=1){
+  const a=pts.map(project),d=a.reduce((s,x)=>s+x[2],0)/a.length;
+  faces.push({a,col:color,d,line:true,width});
+ }
+ function drawPoly(a,fill){
+  ctx.beginPath();a.forEach((v,i)=>i?ctx.lineTo(v[0],v[1]):ctx.moveTo(v[0],v[1]));ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+ }
+ // Soil/grid: reference plot with no exaggeration of row spacing.
+ const floorX=number*row/2+.08,floorZ=number*space/2+.08;
+ if(group){
+  drawPoly([[-floorX,0,-floorZ],[floorX,0,-floorZ],[floorX,0,floorZ],[-floorX,0,floorZ]].map(project),'#dedfce');
+  ctx.strokeStyle='#b9bfa8';ctx.lineWidth=.6;
+  for(let i=0;i<=number;i++){
+   const a=project([(i-number/2)*row,0,-floorZ]),b=project([(i-number/2)*row,0,floorZ]);
+   ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+   const c=project([-floorX,0,(i-number/2)*space]),d=project([floorX,0,(i-number/2)*space]);
+   ctx.beginPath();ctx.moveTo(c[0],c[1]);ctx.lineTo(d[0],d[1]);ctx.stroke();
+  }
+ }else{
+  const rr=.20,base=[[-rr,0,-rr],[rr,0,-rr],[rr,0,rr],[-rr,0,rr]].map(project);drawPoly(base,'#e1e1cf');
+  ctx.strokeStyle='#c3c8b0';ctx.lineWidth=.8;ctx.beginPath();base.forEach((v,i)=>i?ctx.lineTo(v[0],v[1]):ctx.moveTo(v[0],v[1]));ctx.closePath();ctx.stroke();
+ }
+ function stem(pos,rot){
+  // Cylindrical segmented culm, fixed across all treatments.
+  const rings=[0,...heights,STEM],radius=.0044,ns=6;
+  for(let j=0;j<rings.length-1;j++){
+   const r0=radius*(1-rings[j]/STEM*.58),r1=radius*(1-rings[j+1]/STEM*.58);
+   for(let k=0;k<ns;k++){
+    const a=2*PI*k/ns,b=2*PI*(k+1)/ns,fn=(r,t,y)=>vadd(pos,[r*Math.cos(t),y,r*Math.sin(t)]);
+    face([fn(r0,a,rings[j]),fn(r0,b,rings[j]),fn(r1,b,rings[j+1]),fn(r1,a,rings[j+1])],k%2?'#7ca168':'#62894e')
+   }
+   if(!group&&j>0)stroke3(Array.from({length:ns+1},(_,k)=>vadd(pos,[r0*1.12*Math.cos(k*PI/3),rings[j],r0*1.12*Math.sin(k*PI/3)])),'#9fb67a',.7);
+  }
+  // fixed green, bristled emerging panicle at same stature in each treatment.
+  let start=STEM;let last=vadd(pos,[0,start,0]);
+  for(let j=0;j<14;j++){
+   const t=j/13,y=start+.145*t,rad=(.0065+.006*Math.sin(PI*t))*(1-.76*Math.pow(t,5)),off=.012*t*t;
+   const cen=vadd(pos,[Math.sin(rot)*off,y,Math.cos(rot)*off]);
+   for(let k=0;k<7;k++){
+    const a=2*PI*k/7+j*1.6,b=2*PI*(k+1)/7+j*1.6;
+    const r=rad*(.95+.13*Math.sin(j*2.1+k*1.9));const z=.014*(1-.4*t);
+    const pp=[vadd(cen,[r*Math.cos(a),0,r*Math.sin(a)]),vadd(cen,[r*Math.cos(b),0,r*Math.sin(b)]),vadd(cen,[r*.76*Math.cos(b),z,r*.76*Math.sin(b)]),vadd(cen,[r*.72*Math.cos(a),z,r*.72*Math.sin(a)])];
+    face(pp,k%3===0?'#98ac59':k%3===1?'#849b4c':'#a5ad5f');
+   }
+   stroke3([last,cen],'#8f9d5a',group?.45:.7);last=cen;
+  }
+ }
+ for(let r=0;r<number;r++)for(let c=0;c<number;c++){
+  const ri=group?r:1,ci=group?c:0,rot=orientation(ri,ci),
+   pl=plant(profile,rot,group?15:30,group?3:5),pos=group?[(r-(number-1)/2)*row,0,(c-(number-1)/2)*space]:[0,0,0];
+  stem(pos,rot);
+  const id=((ri%3)*3+ci%3)*NLEAF;
+  for(const l of pl.leaves){
+   if(p.cutTop&&l.leaf>=6)continue;
+   const pts=l.points.map(x=>vadd(x,pos)),size=l.wide;
+   for(let j=0;j<l.segments;j++)for(let k=0;k<size-1;k++){
+    const a=pts[j*size+k],b=pts[j*size+k+1],d=pts[(j+1)*size+k],e=pts[(j+1)*size+k+1],
+    n=unit(cross(vsub(b,a),vsub(d,a))),shade=.80+.20*Math.abs(dot(n,light))+.035*(k%2);
+    const section=Math.min(4,Math.floor(j*5/l.segments)),idx=(id+l.leaf)*5+section,ratio=res.sectionRatio[idx];
+    const col=hex(displayColor(l.leaf,p.heat,ratio,p.heat?(p.science?2:1):shade));
+    face([a,b,e,d],col,false,[l.leaf+1,section,ratio,res.den[idx]]);
+   }
+   if(!group&&!p.heat)stroke3(l.centers.map(x=>vadd(x,pos)),p.heat?'#e6e4bc':'#a4bc78',.65);
+  }
+ }
+ faces.sort((a,b)=>a.d-b.d);
+ if(ctx.canvas)ctx.canvas.zones=faces;
+ for(const f of faces){
+  ctx.beginPath();f.a.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
+  if(f.line){ctx.lineWidth=f.width||.7;ctx.strokeStyle=f.col;ctx.stroke()}else{ctx.closePath();ctx.fillStyle=f.col;ctx.fill();if(p.heat&&f.info){ctx.lineWidth=.65;ctx.strokeStyle=f.col;ctx.stroke()}}
+ }
+ // Scale bar and compass/sun indicators; independent model scaling not applied.
+ ctx.fillStyle='#48634d';ctx.font='12px "Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+ ctx.fillText(group?'5 × 5 单株示意群体':'抽穗期 · 代表单株',13,20);
+ const bar=.20*scale,x=13,y=h-15;
+ ctx.strokeStyle='#59745d';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x,y-4);ctx.lineTo(x,y+3);ctx.moveTo(x,y);ctx.lineTo(x+bar,y);ctx.moveTo(x+bar,y-4);ctx.lineTo(x+bar,y+3);ctx.stroke();ctx.fillText('20 cm',x+bar+6,y+3);
+ // orientation icon: north & sun direction azimuth on horizontal plane.
+ const ox=w-37,oy=34,north=project([0,0,.10]),or=project([0,0,0]),
+ sx=project([Math.sin(p.azimuth*DEG)*.10,0,Math.cos(p.azimuth*DEG)*.10]);
+ function arrow(v,color){let dx=v[0]-or[0],dy=v[1]-or[1],m=Math.hypot(dx,dy)||1;dx*=20/m;dy*=20/m;ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(ox+dx,oy+dy);ctx.stroke();ctx.fillStyle=color;ctx.beginPath();ctx.arc(ox+dx,oy+dy,3,0,2*PI);ctx.fill()}
+ ctx.strokeStyle='#d4d8c9';ctx.lineWidth=1;ctx.beginPath();ctx.arc(ox,oy,24,0,2*PI);ctx.stroke();
+ arrow(north,'#536b55');arrow(sx,'#dbad48');ctx.fillStyle='#536b55';ctx.fillText('N',ox-4,oy+36);
+ return {faces:faces.length,scale};
+}
+function mapDraw(ctx,w,h,res){
+ const N=res.grid,cellW=w/N,cellH=h/N,col=['#e1e6d7','#ad8f5f','#809b58','#e5b95c'];
+ ctx.clearRect(0,0,w,h);
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){ctx.fillStyle=col[res.maps[j*N+i]];ctx.fillRect(i*cellW,j*cellH,Math.ceil(cellW),Math.ceil(cellH))}
+}
+function csvRows(head,rows){
+ return '\uFEFF'+[head,...rows].map(r=>r.map(s=>'"'+String(s).replaceAll('"','""')+'"').join(',')).join('\r\n');
+}
+function csvData(profs,settings,results){
+ const head=['株型','统一基准叶夹角_deg','统一披垂度','统一弯曲起点_%','分层策略','下层夹角_deg','下层披垂度','下层弯曲起点_%','中层夹角_deg','中层披垂度','中层弯曲起点_%','上层夹角_deg','上层披垂度','上层弯曲起点_%','下层叶尖相对叶基_cm','中层叶尖相对叶基_cm','上层叶尖相对叶基_cm','受地面限幅叶数','受折转角限幅叶数','行距_cm','株距_cm','太阳高度_deg','太阳方位_deg_北0东90','植株密度_株每平方米','单株叶面积_m2','LAI','直射光截获_%','上层截获_%','中层截获_%','下层截获_%','进入中层_%','进入下层_%','地面透过_%','采样射线数','模型说明'];
+ const rows=profs.map((x,i)=>{const r=results[i],L=layerValues(x);return [x.name,x.layers?'—':x.angle,x.layers?'—':x.droop,x.layers?'—':(x.bend??0),x.layers?'分层独立':x.layered?'上直下披':'统一',...L.flatMap(v=>[v.angle,v.droop,v.bend]),...r.tipLayers.map(v=>v.toFixed(2)),r.groundLimited,r.angleLimited,settings.row,settings.plant,settings.sun,settings.azimuth,r.density.toFixed(2),r.area.toFixed(5),r.lai.toFixed(3),r.total.toFixed(2),r.top.toFixed(2),r.middle.toFixed(2),r.lower.toFixed(2),r.throughTop.toFixed(2),r.throughMiddle.toFixed(2),r.ground.toFixed(2),r.samples,'3×3周期重复冠层；不透明叶片直射光首次相交；非实测光合或产量']});
+ return csvRows(head,rows);
+}
+// True-solar-time geometry for ideal direct-beam sensitivity. No weather,
+// diffuse/leaf transmission, or prediction of photosynthesis.
+function sunPosition(latitude,doy,hour){
+ const phi=latitude*DEG,delta=23.44*Math.sin(2*PI*(284+doy)/365)*DEG,H=(hour-12)*15*DEG;
+ const up=Math.sin(phi)*Math.sin(delta)+Math.cos(phi)*Math.cos(delta)*Math.cos(H);
+ const elevation=Math.asin(clamp(up,-1,1))/DEG;
+ const east=-Math.cos(delta)*Math.sin(H),north=Math.cos(phi)*Math.sin(delta)-Math.sin(phi)*Math.cos(delta)*Math.cos(H);
+ let azimuth=(Math.atan2(east,north)/DEG+360)%360;
+ if(Math.abs(east)+Math.abs(north)<1e-7)azimuth=180;
+ return {sun:elevation,azimuth,weight:Math.max(0,up)};
+}
+const METRIC={total:'直射光总截获率',throughMiddle:'进入下层比例',lower:'下层叶片截获率',ground:'地面透过率'};
+function densitySweep(profs,p,spaces,grid=88){
+ const sorted=[...new Set(spaces.map(Number))].filter(x=>Number.isFinite(x)&&x>=4&&x<=25).sort((a,b)=>b-a);
+ if(sorted.length<2)throw Error('需要至少两个有效株距');
+ return sorted.map(sp=>({x:1/(p.row/100*sp/100),label:sp+'cm',plant:sp,sun:p.sun,azimuth:p.azimuth,results:profs.map(q=>simulate(q,{...p,plant:sp},grid))}));
+}
+function daylightSteps(latitude,doy){
+ const steps=[];
+ for(let h=5;h<=19;h++){const s=sunPosition(latitude,doy,h);if(s.sun>=10)steps.push({x:h,label:h+':00',hour:h,...s})}
+ return steps;
+}
+function weightedMetrics(rows,i){
+ const sum=rows.reduce((a,r)=>a+r.weight,0);
+ const out={};
+ for(const k of ['total','top','middle','lower','ground','throughTop','throughMiddle'])out[k]=sum?rows.reduce((a,r)=>a+r.weight*r.results[i][k],0)/sum:0;
+ return out;
+}
+function sweepCSV(type,profs,p,rows,settings={}){
+ const head=['模式','采样点','行距_cm','株距_cm','太阳高度_deg','太阳方位_deg','太阳时','纬度_deg','年积日','密度_株每平方米','方案','下层夹角_deg','下层披垂度','下层弯曲起点_%','中层夹角_deg','中层披垂度','中层弯曲起点_%','上层夹角_deg','上层披垂度','上层弯曲起点_%','下层叶尖相对叶基_cm','中层叶尖相对叶基_cm','上层叶尖相对叶基_cm','受地面限幅叶数','受折转角限幅叶数','LAI','总截获_%','上层_%','中层_%','下层_%','进入下层_%','地面_%','粒子数','说明'];
+ return csvRows(head,rows.flatMap((r,j)=>r.results.map((v,i)=>[type==='density'?'密度梯度':'理想太阳时段',r.label,p.row,r.plant??p.plant,r.sun.toFixed(2),r.azimuth.toFixed(2),r.hour??'',settings.latitude??'',settings.doy??'',v.density.toFixed(2),String.fromCharCode(65+i)+' '+profs[i].name,...layerValues(profs[i]).flatMap(x=>[x.angle,x.droop,x.bend]),...v.tipLayers.map(t=>t.toFixed(2)),v.groundLimited,v.angleLimited,v.lai.toFixed(3),v.total.toFixed(2),v.top.toFixed(2),v.middle.toFixed(2),v.lower.toFixed(2),v.throughMiddle.toFixed(2),v.ground.toFixed(2),v.samples,'仅几何直射模拟，未实测'])));
+}
+function renderSweep(ctx,w,h,rows,metric,type,profs,params){
+ ctx.clearRect(0,0,w,h);ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+ if(!rows.length)return;
+ const pad={l:61,r:26,t:76,b:72},cw=w-pad.l-pad.r,ch=h-pad.t-pad.b;const lo=rows[0].x,hi=rows[rows.length-1].x;
+ function x(v){return pad.l+(v-lo)/Math.max(1e-6,hi-lo)*cw}function y(v){return pad.t+(100-v)/100*ch}
+ ctx.font='bold 18px "Microsoft YaHei","Noto Sans CJK SC",sans-serif';ctx.fillStyle='#28503a';ctx.fillText(METRIC[metric]+' · '+(type==='density'?'密度梯度':'理想太阳时段'),pad.l,30);
+ ctx.font='12px "Microsoft YaHei","Noto Sans CJK SC",sans-serif';ctx.fillStyle='#607a62';ctx.fillText(type==='density'?'行距 '+params.row+' cm · 太阳高度 '+params.sun+'° · 株距递变':'当地太阳时 · 只计太阳高度≥10° · 理想等法向直射',pad.l,49);
+ ctx.strokeStyle='#dfe8d9';ctx.lineWidth=1;
+ for(let v=0;v<=100;v+=20){ctx.beginPath();ctx.moveTo(pad.l,y(v));ctx.lineTo(w-pad.r,y(v));ctx.stroke();ctx.fillStyle='#607a62';ctx.textAlign='right';ctx.fillText(v+'%',pad.l-8,y(v)+4)}
+ ctx.textAlign='center';rows.forEach(r=>{ctx.fillStyle='#607a62';ctx.fillText(type==='density'?r.x.toFixed(1):r.label,x(r.x),h-pad.b+22)});
+ ctx.fillText(type==='density'?'种植密度（株/m²）':'当地太阳时（小时）',w/2,h-pad.b+47);ctx.textAlign='left';
+ for(let i=0;i<profs.length;i++){ctx.strokeStyle=typeColors[i];ctx.lineWidth=2.3;ctx.beginPath();rows.forEach((r,j)=>j?ctx.lineTo(x(r.x),y(r.results[i][metric])):ctx.moveTo(x(r.x),y(r.results[i][metric])));ctx.stroke();rows.forEach(r=>{ctx.fillStyle=typeColors[i];ctx.beginPath();ctx.arc(x(r.x),y(r.results[i][metric]),3.6,0,2*PI);ctx.fill()});
+ const px=pad.l+i*Math.min(166,cw/3);ctx.fillStyle=typeColors[i];ctx.fillRect(px,pad.t-13,13,3);ctx.fillText('方案 '+String.fromCharCode(65+i),px+18,pad.t-10);}
+}
+function renderComparison(ctx,w,h,profs,settings,results,orbit){
+ const P=(x,y)=>[x*w/2040,y*h/1230],scaleX=w/2040,scaleY=h/1230;
+ ctx.save();ctx.scale(scaleX,scaleY);ctx.fillStyle='#eef2e9';ctx.fillRect(0,0,2040,1230);
+ function text(x,y,s,size=26,bold=false,col='#274b37'){ctx.fillStyle=col;ctx.font=(bold?'bold ':'')+size+'px "Microsoft YaHei","Noto Sans CJK SC",sans-serif';ctx.fillText(s,x,y)}
+ text(56,64,'禾谷图鉴 V33 · 谷子株型研究工作台',42,true);
+ text(56,110,(settings.view==='group'?'群体':'单株')+(settings.cutTop?' · 隐去上三叶（仅显示）':'')+'对比 | 同株高、同叶面积、同种植条件，仅改变叶夹角、披垂度与弯曲位置',25,false);
+ text(56,151,'行距 '+settings.row+' cm  ·  株距 '+settings.plant+' cm  ·  LAI '+results[0].lai.toFixed(2)+'  ·  太阳高度 '+settings.sun+'°  ·  方位 '+settings.azimuth+'°',23,false);
+ if(settings.heat){text(1440,150,'叶段受光 0%',20,false);const grad=ctx.createLinearGradient(1635,0,1820,0);for(let i=0;i<5;i++)grad.addColorStop(i/4,hex(displayColor(1,true,i/4,settings.science?2:1)));ctx.fillStyle=grad;ctx.fillRect(1635,133,185,15);text(1832,150,'100%',20,false)}
+ for(let i=0;i<3;i++){
+  const x=51+i*650,y=192,cw=621,r=results[i],p=profs[i];ctx.fillStyle='#fff';ctx.fillRect(x,y,cw,917);
+  text(x+24,y+45,'方案 '+String.fromCharCode(65+i)+'  '+p.name,28,true,typeColors[i]);
+  text(x+24,y+83,layerText(p),21);
+  // render geometry in allocated rectangular viewport using translated/clipped context.
+  ctx.save();ctx.translate(x+15,y+102);ctx.beginPath();ctx.rect(0,0,591,570);ctx.clip();render(ctx,591,570,p,settings,r,orbit);ctx.restore();
+  text(x+24,y+710,'群体直射光截获率',22);text(x+408,y+714,r.total.toFixed(1)+'%',42,true,typeColors[i]);
+  const vals=[r.top,r.middle,r.lower,r.ground],labels=['上层','中层','下层','地面'],cols=['#e3b65f','#85a15e','#ae9268','#dee4d7'];
+  let off=0;for(let j=0;j<4;j++){ctx.fillStyle=cols[j];ctx.fillRect(x+24+off,y+735,573*vals[j]/100,20);off+=573*vals[j]/100}
+  for(let j=0;j<4;j++){text(x+24+j*144,y+795,labels[j]+' '+vals[j].toFixed(1)+'%',19)}
+  text(x+24,y+846,'进入中层 '+r.throughTop.toFixed(1)+'%',22,true);
+  text(x+315,y+846,'进入下层 '+r.throughMiddle.toFixed(1)+'%',22,true);
+  text(x+24,y+891,'LAI '+r.lai.toFixed(3)+' · 上层叶尖Δ '+r.tipLayers[2].toFixed(1)+' cm · '+r.samples.toLocaleString()+' 射线',19,false,'#667a67');
+ }
+ text(56,1158,'几何模型：不透明叶片首次截获直射光，周期重复冠层，不包含漫射、反射、光合生理或产量预测。',22,false,'#516c55');
+ text(56,1195,'木易的田间工具箱 · 研究原型 | 不作为品种优劣或生产决策依据',21,false,'#516c55');
+ ctx.restore();
+}
+const api={profiles,defaultSettings,leafParams,layerValues,layerText,plant,leaf,referenceArea,LEAF_AREA,STEM,CANOPY,TILE,GRID,NLEAF,orientation,triangles,raster,simulate,render,renderComparison,mapDraw,csvData,sunPosition,densitySweep,daylightSteps,weightedMetrics,sweepCSV,renderSweep,METRIC,rayProject,typeColors};
+if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.HeguMillet=api;
+})(typeof globalThis!=='undefined'?globalThis:this);
+</script><script>(function(){
+'use strict';
+const M=window.HeguMillet,$=id=>document.getElementById(id),fmt=(x,n=1)=>Number(x).toFixed(n);
+const colors=['#e3b65f','#85a15e','#ae9268','#dee4d7'];
+let treatments=M.profiles.slice(0,3).map(x=>({...x})),settings={...M.defaultSettings};
+let results=[],view='group',orbit={yaw:.62,pitch:.19,zoom:1},timer=0,job=0,canvasEl=[],pending=false;
+let sweepRows=[],sweepToken=0,sweepSnapshot=null,sweepStale=true,sweepRunning=false;
+const cardTitles=['方案 A','方案 B','方案 C'],cardColors=['#42764c','#a98135','#7466a0'];
+function mkCard(i){
+ const c=document.createElement('section');c.className='scheme';
+ c.innerHTML='<div class="card-head"><div><span class="case-label case-'+i+'">'+cardTitles[i]+'</span><h3 id="name-'+i+'"></h3></div><select aria-label="'+cardTitles[i]+'株型预设" id="preset-'+i+'"><option value="0">直立型</option><option value="1">半披散型</option><option value="2">披散型</option><option value="3">上直下披型</option><option value="4">成熟强披垂型</option></select></div>'+
+ '<div class="scene"><canvas id="scene-'+i+'" tabindex="0" aria-label="'+cardTitles[i]+'三维株型视图"></canvas><div class="scene-tag">拖动同步旋转 · 滚轮缩放</div></div>'+
+ '<div class="tune"><div class="slide-row"><label for="angle-'+i+'">叶夹角 <small>叶基与竖直茎的夹角</small></label><output id="angle-out-'+i+'"></output></div><input type="range" min="10" max="80" step="1" id="angle-'+i+'">'+
+ '<div class="slide-row"><label for="droop-'+i+'">叶片披垂度 <small>叶身累计偏转（非夹角）</small></label><output id="droop-out-'+i+'"></output></div><input type="range" min="0" max="150" step="1" id="droop-'+i+'">'+
+ '<div class="slide-row"><label for="bend-'+i+'">弯曲起点 <small>从叶基沿叶长的百分比</small></label><output id="bend-out-'+i+'"></output></div><input type="range" min="0" max="65" step="1" id="bend-'+i+'">'+
+ '<label class="check-row"><input id="layered-'+i+'" type="checkbox"> 上层更直立、下层更披展 <small>快速分层</small></label>'+
+ '<details class="layer-editor" id="layer-details-'+i+'"><summary>分层独立调节（上、中、下）</summary><label class="check-row"><input id="manual-'+i+'" type="checkbox"> 启用独立三层叶角、披垂度与弯曲起点</label>'+
+ '<div class="layer-grid" id="layer-grid-'+i+'"><span>叶位</span><span>叶夹角（°）</span><span>披垂度（0–150）</span><span>弯始（%）</span>'+
+ [2,1,0].map(j=>'<label>'+['下层','中层','上层'][j]+'</label><input type="number" min="10" max="80" step="1" id="layer-angle-'+i+'-'+j+'" aria-label="'+['下','中','上'][j]+'层叶夹角"><input type="number" min="0" max="150" step="1" id="layer-droop-'+i+'-'+j+'" aria-label="'+['下','中','上'][j]+'层披垂度"><input type="number" min="0" max="65" step="1" id="layer-bend-'+i+'-'+j+'" aria-label="'+['下','中','上'][j]+'层弯曲起点">').join('')+
+ '</div><small class="layer-tip">每层基准值独立；面积、叶长和叶位保持相同。</small></details><div id="tip-'+i+'" class="tip-metrics">叶尖相对叶基高度：—</div></div>'+
+ '<div class="metrics"><div class="metric-top"><span>群体直射光截获率</span><strong id="total-'+i+'">—</strong></div><div class="stack" id="stack-'+i+'" aria-label="各层截获率"></div>'+
+ '<div class="layer-values" id="layer-values-'+i+'"></div><div class="metrics-2"><div><span>进入中层</span><b id="mid-'+i+'">—</b></div><div><span>进入下层</span><b id="low-'+i+'">—</b></div></div>'+
+ '<details class="map"><summary>查看直射光首个拦截层分布</summary><canvas id="map-'+i+'" width="240" height="112"></canvas><p>每个像素对应一个入射方向的周期样本；不是田间热成像。</p></details></div>';
+ $('cards').appendChild(c);canvasEl.push($('scene-'+i));
+ $('preset-'+i).value=String(i);
+ $('preset-'+i).addEventListener('change',e=>{treatments[i]={...M.profiles[+e.target.value]};syncCard(i);schedule()});
+ for(const k of ['angle','droop','bend']){
+  $(k+'-'+i).addEventListener('input',e=>{
+   treatments[i][k]=+e.target.value;treatments[i].name=M.profiles[+$('preset-'+i).value].name;
+   syncCard(i,false);schedule();
+  });
+ }
+ $('layered-'+i).addEventListener('change',e=>{treatments[i].layered=e.target.checked;delete treatments[i].layers;syncCard(i);schedule()});
+ $('manual-'+i).addEventListener('change',e=>{
+  if(e.target.checked){treatments[i].layers=M.layerValues(treatments[i]);treatments[i].layered=false;}else delete treatments[i].layers;
+  syncCard(i);schedule();
+ });
+ for(const j of [0,1,2])for(const k of ['angle','droop','bend']){
+  $('layer-'+k+'-'+i+'-'+j).addEventListener('change',e=>{
+   if(!treatments[i].layers)treatments[i].layers=M.layerValues(treatments[i]);
+   const n=Number(e.target.value);if(e.target.value===''||!Number.isFinite(n)){syncCard(i);return}
+   treatments[i].layers[j][k]=Math.round(Math.min(Math.max(n,k==='angle'?10:0),k==='angle'?80:k==='droop'?150:65));
+   treatments[i].layered=false;syncCard(i);schedule();
+  });
+ }
+ syncCard(i);
+ let dragging=false,last=null;
+ const cv=$('scene-'+i);
+ cv.addEventListener('pointerdown',e=>{dragging=true;last=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);cv.classList.add('dragging')});
+ cv.addEventListener('pointermove',e=>{if(!dragging)return;orbit.yaw+=(e.clientX-last[0])*.009;orbit.pitch=Math.max(-.4,Math.min(1.15,orbit.pitch+(e.clientY-last[1])*.009));last=[e.clientX,e.clientY];drawAll()});
+ const release=()=>{dragging=false;cv.classList.remove('dragging')};cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',release);
+ cv.addEventListener('wheel',e=>{e.preventDefault();orbit.zoom=Math.max(.75,Math.min(1.6,orbit.zoom*Math.exp(-e.deltaY*.001)));drawAll()},{passive:false});
+ cv.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-'].includes(e.key))return;e.preventDefault();if(e.key==='ArrowLeft')orbit.yaw-=.1;if(e.key==='ArrowRight')orbit.yaw+=.1;if(e.key==='ArrowUp')orbit.pitch=Math.min(1.15,orbit.pitch+.09);if(e.key==='ArrowDown')orbit.pitch=Math.max(-.4,orbit.pitch-.09);if(e.key==='+')orbit.zoom=Math.min(1.6,orbit.zoom*1.1);if(e.key==='-')orbit.zoom=Math.max(.75,orbit.zoom*.9);drawAll()});
+}
+function syncCard(i,inputs=true){
+ const p=treatments[i];if(inputs){$('angle-'+i).value=p.angle;$('droop-'+i).value=p.droop;$('bend-'+i).value=p.bend??0;$('layered-'+i).checked=p.layered}
+ const base=M.profiles[+$('preset-'+i).value];
+ const custom=!!p.layers||base.angle!==p.angle||base.droop!==p.droop||(base.bend??0)!==(p.bend??0)||base.layered!==p.layered;
+ const manual=!!p.layers; $('manual-'+i).checked=manual; $('angle-'+i).disabled=manual;$('droop-'+i).disabled=manual;$('bend-'+i).disabled=manual;$('layered-'+i).disabled=manual;$('layered-'+i).checked=!!p.layered;
+ const layerValues=M.layerValues(p);for(const j of [0,1,2])for(const k of ['angle','droop','bend']){const el=$('layer-'+k+'-'+i+'-'+j);el.value=layerValues[j][k];el.disabled=!manual;}
+ if(manual)$('layer-details-'+i).open=true;
+ p.name=custom?'自定义·'+base.name:base.name;
+ $('name-'+i).textContent=custom?'自定义 · '+base.name:base.name;
+ $('angle-out-'+i).textContent=manual?'分层参数':p.angle+'°';$('droop-out-'+i).textContent=manual?'分层参数':p.droop+' / 150';$('bend-out-'+i).textContent=manual?'分层参数':(p.bend??0)+'%';
+}
+function syncCommon(){
+ for(const k of ['row','plant','sun','azimuth']){
+  $(k).value=settings[k];$(k+'-out').textContent=settings[k]+(k==='row'||k==='plant'?' cm':'°');
+ }
+ $('density').textContent=fmt(1/(settings.row/100*settings.plant/100))+' 株/m²';
+ $('mu').textContent=fmt(666.6667/(settings.row/100*settings.plant/100)/10000,2)+' 万株/亩';
+ $('lai').textContent=fmt(M.LEAF_AREA/(settings.row/100*settings.plant/100),2);
+ $('leaf-area').textContent=fmt(M.LEAF_AREA*10000,1)+' cm²/株';
+ $('heat').checked=settings.heat;
+ $('individual').classList.toggle('active',view==='single');$('group').classList.toggle('active',view==='group');
+ $('individual').setAttribute('aria-pressed',String(view==='single'));$('group').setAttribute('aria-pressed',String(view==='group'));
+ $('view-label').textContent=view==='group'?'群体对比':'单株对比';
+ $('legend').hidden=!settings.heat;
+}
+function drawAll(){
+ if(results.length!==3)return;
+ const r=Math.min(window.devicePixelRatio||1,1.6);
+ canvasEl.forEach((cv,i)=>{
+  const rect=cv.getBoundingClientRect(),w=Math.max(260,Math.round(rect.width*r)),h=Math.max(235,Math.round(rect.height*r));
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  M.render(cv.getContext('2d'),w,h,treatments[i],{...settings,view},results[i],orbit);
+ })
+}
+function setMetrics(){
+ results.forEach((r,i)=>{
+  $('total-'+i).textContent=fmt(r.total)+'%';$('tip-'+i).textContent='叶尖相对叶基（cm） 上 '+fmt(r.tipLayers[2])+' / 中 '+fmt(r.tipLayers[1])+' / 下 '+fmt(r.tipLayers[0])+'；负值表示下垂。'+((r.groundLimited||r.angleLimited)?' 限幅：地面 '+r.groundLimited+' 叶，防回折 '+r.angleLimited+' 叶。':'');
+  $('mid-'+i).textContent=fmt(r.throughTop)+'%';$('low-'+i).textContent=fmt(r.throughMiddle)+'%';
+  const values=[r.top,r.middle,r.lower,r.ground],labels=['上层','中层','下层','地面'];
+  $('stack-'+i).innerHTML=values.map((v,j)=>'<span style="width:'+Math.max(0,v)+'%;background:'+colors[j]+'" title="'+labels[j]+' '+fmt(v)+'%"></span>').join('');
+  $('layer-values-'+i).innerHTML=values.map((v,j)=>'<div><i style="background:'+colors[j]+'"></i>'+labels[j]+'<b>'+fmt(v)+'%</b></div>').join('');
+  const mc=$('map-'+i);M.mapDraw(mc.getContext('2d'),mc.width,mc.height,r)
+ });
+ const top=results.reduce((a,b,i)=>b.total>results[a].total?i:a,0),
+ low=results.reduce((a,b,i)=>b.throughMiddle>results[a].throughMiddle?i:a,0),
+ lower=results.reduce((a,b,i)=>b.lower>results[a].lower?i:a,0);
+ $('best-total').textContent=cardTitles[top]+' · '+fmt(results[top].total)+'%';
+ $('best-low').textContent=cardTitles[low]+' · '+fmt(results[low].throughMiddle)+'%';
+ $('best-lower').textContent=cardTitles[lower]+' · '+fmt(results[lower].lower)+'%';
+ const table=$('resultBody');table.replaceChildren();
+ results.forEach((r,i)=>{
+  const tr=document.createElement('tr');
+  tr.innerHTML='<td><b>'+cardTitles[i]+'</b><br><small>'+treatments[i].name+'</small></td>'+
+    '<td>'+M.layerText(treatments[i])+'</td>'+
+    '<td>'+fmt(r.lai,3)+'</td><td>'+fmt(r.total)+'%</td><td>'+fmt(r.top)+'%</td><td>'+fmt(r.middle)+'%</td><td>'+fmt(r.lower)+'%</td><td>'+fmt(r.ground)+'%</td>';
+  table.appendChild(tr);
+ });
+}
+function compute(){
+ const token=++job;
+ settings.grid=M.GRID;
+ const copy={...settings},p=treatments.map(x=>({...x}));
+ const t=performance.now();results=p.map(x=>M.simulate(x,copy));
+ if(token!==job)return;
+ pending=false;setMetrics();drawAll();
+ $('status').textContent='计算完成 · 每方案 '+results[0].samples.toLocaleString()+' 条采样射线 · '+Math.round(performance.now()-t)+' ms';
+ $('status').classList.remove('working');$('png').disabled=false;$('csv').disabled=false;
+}
+function schedule(){
+ invalidateSweep();pending=true;$('status').textContent='正在计算直射光截获…';$('status').classList.add('working');
+ $('png').disabled=true;$('csv').disabled=true;clearTimeout(timer);
+ timer=setTimeout(compute,95);
+}
+for(let i=0;i<3;i++)mkCard(i);
+for(const k of ['row','plant','sun','azimuth']){
+ $(k).addEventListener('input',e=>{settings[k]=+e.target.value;syncCommon();schedule()})
+}
+function changeView(v){view=v;syncCommon();drawAll()}
+$('individual').onclick=()=>changeView('single');$('group').onclick=()=>changeView('group');
+$('heat').onchange=e=>{settings.heat=e.target.checked;syncCommon();drawAll()};
+$('resetView').onclick=()=>{orbit={yaw:.62,pitch:.19,zoom:1};drawAll()};
+$('resetAll').onclick=()=>{$('cut32').checked=false;$('focus32').value='-1';$('palette32').selectedIndex=0;$('ramp32').classList.remove('sci');focus32();treatments=M.profiles.slice(0,3).map(x=>({...x}));settings={...M.defaultSettings};view='group';orbit={yaw:.62,pitch:.19,zoom:1};for(let i=0;i<3;i++){$('preset-'+i).value=i;syncCard(i)}syncCommon();schedule()};
+$('dense').onclick=()=>{settings.row=20;settings.plant=5;syncCommon();schedule()};
+$('noon').onclick=()=>{settings.sun=75;settings.azimuth=180;syncCommon();schedule()};
+$('wide').onclick=()=>{settings.row=35;settings.plant=10;syncCommon();schedule()};
+function save(blob,name){
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+$('csv').onclick=()=>{if(!pending)save(new Blob([M.csvData(treatments,settings,results)],{type:'text/csv;charset=utf-8'}),'禾谷图鉴_V33_谷子株型对比.csv')};
+$('png').onclick=()=>{
+ if(pending)return;const canvas=document.createElement('canvas');canvas.width=2040;canvas.height=1230;
+ const ctx=canvas.getContext('2d');M.renderComparison(ctx,canvas.width,canvas.height,treatments,{...settings,view},results,orbit);
+ canvas.toBlob(b=>{if(b)save(b,'禾谷图鉴_V33_'+(view==='group'?'群体':'单株')+'株型对比.png')},'image/png')
+};
+function invalidateSweep(){
+ sweepToken++;sweepRunning=false;sweepStale=true;
+ $('runSweep').disabled=false;$('sweepCSV').disabled=true;$('sweepPNG').disabled=true;
+ $('sweepStatus').textContent=sweepRows.length?'参数已变化，旧曲线仅供参考，请重新计算。':'尚未运行。';
+ $('sweep-status-pill').textContent=sweepRows.length?'待重算':'未计算';
+}
+function switchSweepMode(){
+ const solar=$('sweepType').value==='sun';
+ $('densityInputs').hidden=solar;$('solarInputs').hidden=!solar;invalidateSweep();
+}
+function gradientSpaces(){
+ const vals=$('spaces').value.trim().split(/[,，;；\s]+/).filter(Boolean).map(Number);
+ if(vals.some(x=>!Number.isFinite(x)||x<4||x>25))throw Error('株距请输入4–25 cm的数字，用逗号分隔。');
+ const s=[...new Set(vals)].sort((a,b)=>b-a);
+ if(s.length<2||s.length>9)throw Error('请选择2–9个不同株距。');return s;
+}
+function drawGradient(){
+ if(!sweepRows.length||!sweepSnapshot)return;
+ const canvas=$('sweepChart'),rect=canvas.getBoundingClientRect();
+ canvas.width=Math.max(720,Math.round(rect.width*Math.min(devicePixelRatio||1,1.5)));canvas.height=420;
+ M.renderSweep(canvas.getContext('2d'),canvas.width,canvas.height,sweepRows,$('sweepMetric').value,sweepSnapshot.type,sweepSnapshot.profs,sweepSnapshot.p);
+}
+function setupGradientTable(){
+ const snap=sweepSnapshot,body=$('sweepBody');body.replaceChildren();
+ for(const [i,v] of sweepRows.entries()){
+  const a=v.results,top=a.reduce((k,r,j)=>r.total>a[k].total?j:k,0),tr=document.createElement('tr');
+  tr.innerHTML='<td>'+v.label+'</td><td>'+ (snap.type==='density'?fmt(v.x)+' 株/m²':fmt(v.sun)+'° / '+fmt(v.azimuth)+'°')+'</td>'+
+   '<td>'+a.map(r=>fmt(r.total)+'%').join(' / ')+'</td><td>'+a.map(r=>fmt(r.throughMiddle)+'%').join(' / ')+'</td><td>A/B/C：'+a.map(r=>fmt(r.lower)+'%').join(' / ')+'</td><td>'+cardTitles[top]+'</td>'+
+   '<td>'+(snap.type==='density'?'<button class="button minor apply-density" data-plant="'+v.plant+'">应用</button>':'—')+'</td>';
+  body.appendChild(tr);
+ }
+ if(snap.type==='sun'){
+  const weighted=snap.profs.map((p,i)=>M.weightedMetrics(sweepRows,i));
+  $('sweepInsight').textContent='理想日直射加权总截获：'+weighted.map((r,i)=>cardTitles[i]+' '+fmt(r.total)+'%').join('；')+'。仅计高度≥10°时段，水平入射权重 sin(太阳高度)。';
+ }else{
+  $('sweepInsight').textContent='各点只改变株距，其他条件和方案参数固定。可在曲线中切换总截获、进入下层、下层截获和地面透过。';
+ }
+ drawGradient();
+}
+async function runGradient(){
+ if(sweepRunning)return;
+ const mode=$('sweepType').value,ps=JSON.parse(JSON.stringify(treatments)),p={...settings};
+ let cases,latitude,doy;
+ try{
+  if(mode==='density')cases=gradientSpaces().map(sp=>({x:1/(p.row/100*sp/100),plant:sp,label:sp+' cm',sun:p.sun,azimuth:p.azimuth}));
+  else{latitude=Number($('latitude').value);doy=Number($('doy').value);
+   if(!Number.isFinite(latitude)||latitude<0||latitude>60||!Number.isFinite(doy)||doy<1||doy>365)throw Error('纬度请输入0–60°N，年积日1–365。');
+   cases=M.daylightSteps(latitude,doy);if(cases.length<2)throw Error('此配置太阳高度≥10°的整点不足2个。')
+  }
+ }catch(e){$('sweepStatus').textContent=e.message;return}
+ const token=++sweepToken;let next=[];sweepRunning=true;sweepStale=true;
+ $('runSweep').disabled=true;$('sweepCSV').disabled=true;$('sweepPNG').disabled=true;$('sweep-status-pill').textContent='计算中';
+ const start=performance.now();
+ try{
+  for(let i=0;i<cases.length;i++){
+   if(token!==sweepToken)return;
+   const c=cases[i];$('sweepStatus').textContent='正在计算 '+(i+1)+' / '+cases.length+'：'+c.label+'（3种株型，88×88射线网格）';
+   await new Promise(ok=>setTimeout(ok,0));
+   if(token!==sweepToken)return;
+   const cp={...p,plant:c.plant??p.plant,sun:c.sun,azimuth:c.azimuth};
+   next.push({...c,results:ps.map(x=>M.simulate(x,cp,88))});
+  }
+  if(token!==sweepToken)return;
+  sweepRows=next;sweepSnapshot={type:mode,profs:ps,p,latitude,doy};sweepStale=false;setupGradientTable();
+  $('sweepStatus').textContent='完成 '+cases.length+' 个条件 × 3 个处理；每方案7,744条射线，共 '+Math.round(performance.now()-start)+' ms。';
+  $('sweep-status-pill').textContent='已计算';$('sweepCSV').disabled=false;$('sweepPNG').disabled=false;
+ }catch(e){if(token===sweepToken){$('sweepStatus').textContent='计算异常，请调整参数重试：'+e.message;$('sweep-status-pill').textContent='未完成'}}
+ finally{if(token===sweepToken){sweepRunning=false;$('runSweep').disabled=false}}
+}
+$('sweepType').onchange=switchSweepMode;
+for(const id of ['spaces','latitude','doy'])$(id).addEventListener('input',invalidateSweep);
+$('runSweep').onclick=runGradient;$('sweepMetric').onchange=drawGradient;
+$('sweepBody').addEventListener('click',e=>{const btn=e.target.closest('button[data-plant]');if(btn){settings.plant=+btn.dataset.plant;syncCommon();schedule();}});
+$('sweepCSV').onclick=()=>{if(sweepStale||!sweepSnapshot)return;const x=sweepSnapshot;save(new Blob([M.sweepCSV(x.type,x.profs,x.p,sweepRows,{latitude:x.latitude,doy:x.doy})],{type:'text/csv;charset=utf-8'}),'禾谷图鉴_V33_'+(x.type==='density'?'密度梯度':'日变化')+'.csv')};
+$('sweepPNG').onclick=()=>{if(sweepStale||!sweepSnapshot)return;const c=document.createElement('canvas');c.width=1450;c.height=760;
+ M.renderSweep(c.getContext('2d'),c.width,c.height,sweepRows,$('sweepMetric').value,sweepSnapshot.type,sweepSnapshot.profs,sweepSnapshot.p);
+ c.toBlob(b=>{if(b)save(b,'禾谷图鉴_V33_敏感性试验曲线.png')},'image/png')};
+new ResizeObserver(()=>drawGradient()).observe($('sweepChart'));
+new ResizeObserver(()=>drawAll()).observe($('cards'));
+const tt=$('tip32');
+function focus32(){
+ const k=+$('focus32').value;
+ $('cards').classList.toggle('focus32',k>=0);
+ [...$('cards').children].forEach((x,i)=>x.classList.toggle('picked32',i===k));drawAll()
+}
+$('focus32').onchange=focus32;
+for(const [id,yaw,pitch] of [['top32',0,1.565],['side32',0,.01],['angle32',.64,.45]])$(id).onclick=()=>{orbit={yaw,pitch,zoom:1};drawAll()};
+$('cut32').onchange=e=>{settings.cutTop=e.target.checked;drawAll()};
+$('palette32').onchange=e=>{settings.science=e.target.selectedIndex===1;$('ramp32').classList.toggle('sci',settings.science);drawAll()};
+$('seg32').onclick=()=>{
+ if(pending)return;
+ const rows=['方案,周期行,周期列,自下而上叶序,叶段起点%,叶段终点%,首次截获样本,投影样本,受光比例%,行距cm,株距cm,太阳高度,太阳方位'];
+ results.forEach((r,i)=>r.sectionRatio.forEach((x,j)=>rows.push(['ABC'[i],Math.floor(j/135)+1,Math.floor(j/45)%3+1,Math.floor(j/5)%9+1,j%5*20,(j%5+1)*20,r.num[j],r.den[j],x==null?'':(100*x).toFixed(2),settings.row,settings.plant,settings.sun,settings.azimuth].join(','))));
+ save(new Blob(['﻿'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'}),'谷子_V33_叶段受光.csv')
+};
+let tipTimer;
+for(const cv of canvasEl){
+ function pick(e){
+  tt.hidden=true;if(!settings.heat||pending||e.buttons===1&&e.type==='pointermove')return;
+  const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)*cv.width/b.width,y=(e.clientY-b.top)*cv.height/b.height;
+  const fs=cv.zones||[];
+  for(let i=fs.length-1;i>=0;i--){
+   const f=fs[i];if(!f.info)continue;
+   let hit=false;
+   for(let a=0,h=f.a.length-1;a<f.a.length;h=a++){
+    const [X,Y]=f.a[a],[U,V]=f.a[h];if((Y>y)!=(V>y)&&x<(U-X)*(y-Y)/(V-Y)+X)hit=!hit
+   }
+   if(hit){
+    const [n,j,r,count]=f.info;
+    tt.textContent='第 '+n+' 叶 · '+j*20+'–'+(j+1)*20+'% 叶长 · '+(r==null?'无样本':(r*100).toFixed(1)+'% 受光');
+    tt.hidden=false;tt.style.left=Math.max(5,Math.min(innerWidth-tt.offsetWidth-8,e.clientX+12))+'px';tt.style.top=Math.max(4,e.clientY-50)+'px';
+    clearTimeout(tipTimer);tipTimer=setTimeout(()=>tt.hidden=true,3000);break
+   }
+  }
+ }
+ cv.addEventListener('pointermove',pick);cv.addEventListener('click',pick);cv.addEventListener('pointerleave',()=>tt.hidden=true)
+}
+syncCommon();compute();
+})();
+</script></body></html>
