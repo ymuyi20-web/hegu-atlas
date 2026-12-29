@@ -169,26 +169,85 @@ function restore35(meta,src){
  return out
 }
 
+// V36.2: stable asset URLs; only update an individual path's token when its bytes change.
+const modelRevisions362=Object.freeze({})
+const modelUrl362=(k,light)=>{
+ const path=(light?'lite/':'models/')+k+'.json'
+ return path+'?v='+(modelRevisions362[path]||'3611')
+}
+const smallDevice362=matchMedia('(max-width:800px)').matches||(navigator.deviceMemory>0&&navigator.deviceMemory<=4)
+const rawLimit362=(smallDevice362?12:32)*1048576
+const rawCount362=smallDevice362?10:18
+const rawJobs362=new Map(),rawSizes362=new Map()
+let rawBytes362=0
+const diskName362='hegu-atlas-models-stable-v1',diskCount362=smallDevice362?24:48
+let diskOpen362, diskWrite362=Promise.resolve()
+function disk362(){
+ try{
+  if(!window.isSecureContext||!window.caches)return Promise.resolve(null)
+  return diskOpen362||(diskOpen362=caches.open(diskName362).catch(()=>null))
+ }catch{return Promise.resolve(null)}
+}
+function diskSave362(cache,url,response,size){
+ if(!cache||!response||size>(smallDevice362?3:8)*1048576)return
+ diskWrite362=diskWrite362.then(async()=>{
+  await cache.put(url,response)
+  const keys=await cache.keys()
+  for(let i=0;i<keys.length-diskCount362;i++)await cache.delete(keys[i])
+ }).catch(()=>{})
+}
+function validatePacket362(p){
+ if(!Array.isArray(p)||!Array.isArray(p[0])||typeof p[1]!=='string'||!p[1].length)throw Error('invalid model packet')
+ return p
+}
+function retainRaw362(url,packet){
+ const size=2*packet[1].length+packet[0].length*120
+ if(size>rawLimit362)return
+ if(modelCache.has(url)){rawBytes362-=rawSizes362.get(url);modelCache.delete(url)}
+ modelCache.set(url,packet);rawSizes362.set(url,size);rawBytes362+=size
+ while(rawBytes362>rawLimit362||modelCache.size>rawCount362){
+  const old=modelCache.keys().next().value
+  modelCache.delete(old);rawBytes362-=rawSizes362.get(old);rawSizes362.delete(old)
+ }
+}
 function readData16(k,light,id){
- const url=(light?'lite/':'models/')+k+'.json?v=3611'
- if(modelCache.has(url))return modelCache.get(url)
+ const url=modelUrl362(k,light)
+ if(id===ver)warmWorker362()
+ if(modelCache.has(url)){
+  const hit=modelCache.get(url);modelCache.delete(url);modelCache.set(url,hit)
+  return Promise.resolve(hit)
+ }
+ if(rawJobs362.has(url))return rawJobs362.get(url)
  const job=(async()=>{
-  const res=await fetch(url)
+  const cache=await disk362()
+  if(cache){
+   try{const hit=await cache.match(url);if(hit){const packet=validatePacket362(await hit.json());retainRaw362(url,packet);return packet}}
+   catch{try{await cache.delete(url)}catch{}}
+  }
+  const res=await fetch(url,{priority:id===ver?'high':'auto',cache:'default'})
   if(!res.ok)throw Error('cannot load '+k)
   const total=Number(res.headers.get('Content-Length'))
-  if(!res.body||!total)return res.json()
-  const input=res.body.getReader(),chunks=[];let sum=0
-  for(;;){
-   const {done,value}=await input.read()
-   if(done)break
-   sum+=value.length;chunks.push(value)
-   if(id===ver)el('error').textContent='正在加载'+(light?'轻量':'高清')+'模型 · '+Math.min(99,Math.round(100*sum/total))+'%'
+  let copy
+  if(cache&&(!total||total<=(smallDevice362?3:8)*1048576))copy=res.clone()
+  let packet
+  if(!res.body||!total)packet=await res.json()
+  else{
+   const input=res.body.getReader(),chunks=[];let sum=0
+   for(;;){
+    const {done,value}=await input.read()
+    if(done)break
+    sum+=value.length;chunks.push(value)
+    if(id===ver)el('error').textContent='正在加载'+(light?'轻量':'高清')+'模型 · '+Math.min(99,Math.round(100*sum/total))+'%'
+   }
+   packet=JSON.parse(await new Blob(chunks).text())
   }
-  return JSON.parse(await new Blob(chunks).text())
+  validatePacket362(packet);retainRaw362(url,packet)
+  diskSave362(cache,url,copy,total||packet[1].length+packet[0].length*120)
+  return packet
  })()
- modelCache.set(url,job)
- if(modelCache.size>(wantLite?3:6))modelCache.delete(modelCache.keys().next().value)
- job.catch(()=>modelCache.delete(url))
+ rawJobs362.set(url,job)
+ const clear=()=>{if(rawJobs362.get(url)===job)rawJobs362.delete(url)}
+ job.then(clear,clear)
  return job
 }
 async function load16(k,id){
@@ -198,17 +257,127 @@ async function load16(k,id){
  try{return await readData16(k,lite,id)}
  catch(err){if(id!==ver)throw err;if(!lite){if(lightKeys.has(k)){el('quality16').textContent='重试高清模型';return readData16(k,true,id)}throw err;}el('quality16').textContent='切换轻量模型';return readData16(k,false,id)}
 }
-function nearby16(k,id){
- if(wantLite||k!==D[active][0]||wantLite||navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||''))return
- const run=async()=>{
-  for(const j of [active+1,active-1]){
-   if(id!==ver)return
-   if(Math.floor(j/14)!==Math.floor(active/14))continue
-   const t=D[j][0]
-   try{await readData16(t,wantLite&&lightKeys.has(t),-1)}catch{}
+const recent362=new Map(), pending362=new WeakMap()
+const maxBytes362=(smallDevice362?24:64)*1048576
+let used362=0
+async function decode362([meta,b64,codec35]){
+ let bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(b64):Uint8Array.from(atob(b64),a=>a.charCodeAt(0)),raw=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+ if(codec35==='delta35')raw=restore35(meta,new Uint8Array(raw)).buffer
+
+ let nv=0,ni=0,off=0;for(let a of meta){nv+=a[1];ni+=a[2]}
+ let arr=new Float32Array(9*nv),idx=new Uint32Array(ni),l=[1e5,1e5,1e5],h=l.map(x=>-x);nv=ni=0;
+ for(let [name,n,m,lo,z] of meta){
+ let xx=new Uint16Array(raw,off,3*n),nn=new Int8Array(raw,off+6*n,3*n),cc=new Uint8Array(raw,off+9*n,3*n);off+=12*n;
+ for(let a=0;a<3;a++){l[a]=Math.min(l[a],lo[a]);h[a]=Math.max(h[a],lo[a]+z[a]);
+ for(let j=0;j<n;j++){let q=9*(nv+j)+a,b=a*n+j;arr[q]=lo[a]+z[a]*xx[b]/65535;arr[q+3]=nn[b]/127;arr[q+6]=cc[b]/255}}
+ let t=n>65535?4:2,read=new DataView(raw,off,m*t);for(let j=0;j<m;j++)idx[ni+j]=nv+(t==2?read.getUint16(j*2,true):read.getUint32(j*4,true));off+=t*m;ni+=m;nv+=n}
+ if(off!==raw.byteLength)throw Error('size')
+
+ return {meta,arr,idx,l,h,ni}
+}
+let decodeWorker362=null,decodeSeq362=0,workerBad362=false,workerReady362=false
+const workerJobs362=new Map()
+function stopWorker362(){
+ workerBad362=true;workerReady362=false
+ decodeWorker362?.terminate();decodeWorker362=null
+ for(const entry of workerJobs362.values()){clearTimeout(entry.timer);entry.reject(Error('worker unavailable'))}
+ workerJobs362.clear()
+}
+function warmWorker362(){
+ if(workerBad362||!window.Worker||location.protocol==='file:')return false
+ try{
+  if(!decodeWorker362){
+   decodeWorker362=new Worker('model-decode362.js?v=3620')
+   decodeWorker362.onmessage=({data})=>{
+    if(data.ready){workerReady362=true;return}
+    const entry=workerJobs362.get(data.id);if(!entry)return
+    workerJobs362.delete(data.id);clearTimeout(entry.timer)
+    if(data.error)entry.reject(Error(data.error));else entry.resolve(data.result)
+   }
+   decodeWorker362.onerror=stopWorker362;decodeWorker362.onmessageerror=stopWorker362
   }
+  return true
+ }catch{workerBad362=true;return false}
+}
+function decodeAsync362(packet){
+ if(!warmWorker362()||!workerReady362)return decode362(packet)
+ try{
+  return new Promise((resolve,reject)=>{
+   const id=++decodeSeq362
+   const timer=setTimeout(()=>stopWorker362(),5000)
+   workerJobs362.set(id,{resolve,reject,timer})
+   try{decodeWorker362.postMessage({id,packet})}
+   catch(error){clearTimeout(timer);workerJobs362.delete(id);reject(error)}
+  }).catch(()=>decode362(packet))
+ }catch{return decode362(packet)}
+}
+function unpack362(packet){
+ if(recent362.has(packet)){
+  const v=recent362.get(packet);recent362.delete(packet);recent362.set(packet,v);return v
  }
- setTimeout(()=>{if(id===ver)(window.requestIdleCallback||setTimeout)(run)},600)
+ if(pending362.has(packet))return pending362.get(packet)
+ const job=decodeAsync362(packet).then(v=>{
+  const size=v.arr.byteLength+v.idx.byteLength
+  if(size<=maxBytes362){
+   recent362.set(packet,v);used362+=size
+   while(used362>maxBytes362||recent362.size>(smallDevice362?5:8)){
+    const [key,old]=recent362.entries().next().value
+    recent362.delete(key);used362-=old.arr.byteLength+old.idx.byteLength
+   }
+  }
+  return v
+ }).finally(()=>pending362.delete(packet))
+ pending362.set(packet,job);return job
+}
+async function invalidate362(k){
+ const cache=await disk362()
+ for(const light of [false,true]){
+  const url=modelUrl362(k,light),packet=modelCache.get(url)
+  if(packet){
+   modelCache.delete(url);rawBytes362-=rawSizes362.get(url);rawSizes362.delete(url)
+   if(recent362.has(packet)){const old=recent362.get(packet);recent362.delete(packet);used362-=old.arr.byteLength+old.idx.byteLength}
+  }
+  if(cache)try{await diskWrite362;await cache.delete(url)}catch{}
+ }
+}
+function canWarm362(){
+ const c=navigator.connection
+ return !document.hidden&&!c?.saveData&&!/2g|3g/.test(c?.effectiveType||'')&&!(c?.downlink>0&&c.downlink<1.5)
+}
+let warming362=0
+function hint362(node,getKey){
+ let timer
+ const start=()=>{
+  const k=getKey()
+  if(!k||node.disabled||blind||!canWarm362()||warming362>=1||k===ready)return
+  warming362++
+  readData16(k,wantLite&&lightKeys.has(k),-1).catch(()=>{}).finally(()=>warming362--)
+ }
+ const clear=()=>clearTimeout(timer)
+ node.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){clear();timer=setTimeout(start,160)}})
+ node.addEventListener('pointerleave',clear)
+ node.addEventListener('pointerdown',e=>{clear();if(e.button===0)start()})
+}
+let nearbyTimer362
+function nearby16(k,id){
+ clearTimeout(nearbyTimer362)
+ if(k!==D[active][0]||!canWarm362()||atHome||blind)return
+ const candidates=[active+1,active-1].filter(j=>D[j]&&Math.floor(j/14)===Math.floor(active/14))
+ const light=wantLite
+ const run=async()=>{
+  if(id!==ver||!canWarm362()||atHome||warming362)return
+  warming362++
+  try{
+   for(const j of candidates){
+    if(ver!==id||atHome||!canWarm362())break
+    const next=D[j][0],packet=await readData16(next,light&&lightKeys.has(next),-1)
+    if(ver!==id||atHome||!canWarm362())break
+    const size=packet[0].reduce((a,row)=>a+36*row[1]+4*row[2],0)
+    if(packet[1].length<1500000&&size+used362<=maxBytes362)await unpack362(packet)
+   }
+  }catch{}finally{warming362--}
+ }
+ nearbyTimer362=setTimeout(()=>{if(id===ver)(window.requestIdleCallback||setTimeout)(run)},180)
 }
 el('quality16').onclick=()=>{wantLite=!wantLite;show(key)}
 
@@ -219,21 +388,13 @@ async function show(k,old=false){probe33.cancel();breeze24(false);if(!advancing)
  el('measure').hidden=true; if(!gl||!window.DecompressionStream){el('error').textContent='静态浏览 · 三维模式需新版浏览器和硬件加速';return}
  el('error').textContent='正在加载三维模型…';
  try{
- let [meta,b64,codec35]=await load16((old?'v1-':'')+k,id);if(ver!==id)return
- let bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(b64):Uint8Array.from(atob(b64),a=>a.charCodeAt(0)),raw=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
- if(codec35==='delta35')raw=restore35(meta,new Uint8Array(raw)).buffer
- if(ver!=id)return
- let nv=0,ni=0,off=0;for(let a of meta){nv+=a[1];ni+=a[2]}
- let arr=new Float32Array(9*nv),idx=new Uint32Array(ni),l=[1e5,1e5,1e5],h=l.map(x=>-x);nv=ni=0;
- for(let [name,n,m,lo,z] of meta){
- let xx=new Uint16Array(raw,off,3*n),nn=new Int8Array(raw,off+6*n,3*n),cc=new Uint8Array(raw,off+9*n,3*n);off+=12*n;
- for(let a=0;a<3;a++){l[a]=Math.min(l[a],lo[a]);h[a]=Math.max(h[a],lo[a]+z[a]);
- for(let j=0;j<n;j++){let q=9*(nv+j)+a,b=a*n+j;arr[q]=lo[a]+z[a]*xx[b]/65535;arr[q+3]=nn[b]/127;arr[q+6]=cc[b]/255}}
- let t=n>65535?4:2,read=new DataView(raw,off,m*t);for(let j=0;j<m;j++)idx[ni+j]=nv+(t==2?read.getUint16(j*2,true):read.getUint32(j*4,true));off+=t*m;ni+=m;nv+=n}
- if(off!==raw.byteLength)throw Error('size')
+ const packet=await load16((old?'v1-':'')+k,id)
+ if(ver!==id)return
+ const {meta,arr,idx,l,h,ni}=await unpack362(packet)
+ if(ver!==id)return
  gl.bufferData(gl.ARRAY_BUFFER,arr,gl.STATIC_DRAW);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW);count=ni;
  center=h.map((x,a)=>(x+l[a])/2);span=h.map((x,a)=>x-l[a]);probe33.load(meta,idx);model=arr;savedCenter=center;savedSpan=span;organList=meta;document.body.classList.remove('flat');el('poster').hidden=true;el('error').textContent='';reset();if(keep&&meta.some(r=>r[0]=="root_nodal")){solo=true;paint=colored;focusRoots()}lenses();ready=(old?'v1-':'')+k;nearby16(k,id)
- }catch(e){if(id!=ver)return;el('poster').hidden=false;document.body.classList.add('flat');el('error').textContent='模型未载入，已切换到预览图。';let retry=document.createElement('button');retry.textContent='重新载入';retry.onclick=()=>show(k,old);el('error').append(retry);console.error(e)}
+ }catch(e){if(id!=ver)return;el('poster').hidden=false;document.body.classList.add('flat');el('error').textContent='模型未载入，已切换到预览图。';let retry=document.createElement('button');retry.textContent='重新载入';retry.onclick=async()=>{retry.disabled=true;await invalidate362((old?'v1-':'')+k);if(ver===id)show(k,old)};el('error').append(retry);console.error(e)}
 }
 function focusRoots(){
  let rows=organList.filter(r=>roots.test(r[0])),lo=[0,1,2].map(i=>Math.min(...rows.map(r=>r[3][i]))),hi=lo.map((_,i)=>Math.max(...rows.map(r=>r[3][i]+r[4][i])))
@@ -409,7 +570,7 @@ function update(){
  buttons('parts',ks.map(partName),ks.indexOf(key),u=>show(ks[u]));el('parts').style.display=blind?'none':'flex'
  buttons('timeline',D.slice(14*g,14*g+14).map((a,i)=>a[2].replace(/^[A-Z]\d* /,'')),j,i=>choose(14*g+i))
  let time=el('timeline')
- ;[...time.children].forEach((b,i)=>{let item=D[g*14+i],img=new Image();img.src=getImage(item[0]);img.alt='';b.prepend(img);b.title=item[2]})
+ ;[...time.children].forEach((b,i)=>{let item=D[g*14+i],img=new Image();img.src=getImage(item[0]);img.alt='';b.prepend(img);b.title=item[2];hint362(b,()=>D[g*14+i][0])})
  requestAnimationFrame(centerStage)
  el('layers').hidden=el('tools17').hidden=el('materialBar').hidden=blind;el('lenses').style.display=blind?'none':'flex';el('timeline').style.display=blind?'none':'grid';el('info').hidden=blind
  el('test').textContent=blind?'揭晓答案':'随机辨期';el('test').className=blind?'on':''
@@ -438,7 +599,7 @@ function update(){
  if(!blind&&k.startsWith('sorghum-')&&key!==k){
  f=partName(key);q=key.endsWith('droop')?'从旗叶上方沿穗颈观察穗轴的转向，比较弯垂穗与直立穗。':key.endsWith('seven')?'从下往上数七个叶领，观察上部心叶。七叶株型仅作对照，不能据此判定内部生长锥。':key.endsWith('base')?'观察茎节周围向外、向下弯曲的支撑根。上下端为局部截取。':key.endsWith('tight')?'分枝较短，籽粒靠近穗轴。':key.endsWith('loose')?'分枝较长，穗轴两侧有明显空隙。':key.endsWith('grain')?'向上翻转籽粒，观察着生端的深色薄层。':D[active][4];n='教学示意，局部独立缩放。穗型为参数化示例，未对应具体品种。'}
  el('focus').textContent=f;el('cue').textContent=q;el('revision').textContent=r;el('note').textContent=n
- el('previous').hidden=!assets['v1-'+key];el('previous').textContent=before?'返回 V36.1':'查看 V4 对照';el('previous').className=before?'on':''
+ el('previous').hidden=!assets['v1-'+key];el('previous').textContent=before?'返回 V36.2':'查看 V4 对照';el('previous').className=before?'on':''
  el('headerName').textContent=blind?c:c+' · '+s
  el('play').hidden=el('speed').hidden=blind
  el('previous').hidden=blind||el('previous').hidden
@@ -446,6 +607,7 @@ function update(){
  el('extra').replaceChildren()
  window.stage33?.();el('back').disabled=blind||!j;el('next').disabled=blind||j==13
 }
+hint362(el('next'),()=>active%14<13?D[active+1]?.[0]:null);hint362(el('back'),()=>active%14>0?D[active-1]?.[0]:null);
 el('previous').onclick=()=>show(key,!before);el('back').onclick=()=>choose(active-1);el('next').onclick=()=>choose(active+1);
 el('test').onclick=()=>{if(probe33.on){probe33.cancel();reset()}pauseRun(true);if(photoURL)clearPhoto();blind=!blind;if(blind)choose(Math.floor(active/14)*14+(active+1+Math.floor(Math.random()*13))%14);else {update();if(ready)lenses()}}
 function scaleBy(a){zoom=Math.max(.25,Math.min(80,zoom*a));draw()}
@@ -506,6 +668,7 @@ function renderShelf(){
   a.innerHTML='<button class="specimen" aria-label="预览'+c+'"><img loading="lazy" decoding="async" alt="" src="'+getImage(k)+'"><span>'+cubeIcon+' 3D 预览</span></button><div class="meta"><button class="openCrop"><strong>'+c+'</strong><small>'+stage+'</small></button><button class="grab" aria-label="下载'+c+'">'+iconDownload+'下载</button></div>'
   a.style.setProperty('--size',([1.14,1.13,1.12,1.14,1.09,1.11,1.12,1.11,1.12,1.10,1.10,1.09,1.12,1.11,1.10,1.14,1.14][g]??1.12));
   const preview=()=>{lastCard=a.firstChild;location.hash=k}
+  hint362(a.firstChild,()=>k);hint362(a.querySelector('.openCrop'),()=>k)
   a.firstChild.onclick=a.querySelector('.openCrop').onclick=preview
   a.querySelector('.grab').onclick=()=>window.pickDownload(i)
   grid.append(a)
