@@ -144,7 +144,7 @@ let marking=false;let solo=false,paint=false,peel=false,noRoots=false;const blad
 const names={head:'穗部特写',grain:'籽粒黑层',droop:'弯垂穗型',seven:'七叶株型',base:'茎基与支撑根',tight:'紧穗型',loose:'散穗型',stalk:'单叶与叶柄',bundle:'叶柄束',longleaf:'单叶',shaft:'去叶看茎',wrapper:'外叶',heart:'心叶与叶球',layers:'叶球剖切',rootview:'根系',lamina:'叶片',coil:'卷须',cluster:'花果穗',fruitset:'花与果',fork:'分枝与花果',capsule:'蕾花与棉铃',roots:'根系',chain:'匍匐茎与块茎',flowers:'花序',soilview:'地下部',swelling:'块根与尾根',runner:'藤蔓',habit:'茎叶与分枝',rosette:'裂叶',raceme:'花果序',trifoliate:'三出复叶',four:'四小叶',flower:'单花',axil:'花荚簇',pegview:'果针',opened:'开荚示意',nodules:'根系与根瘤','blade':'叶面细看','ear':'穗部','section':'籽粒纵剖','section-drop':'挤出液','boot':'旗叶鞘','young':'内部结构','macro':'幼穗原基','tiller':'分蘖基部','press':'轻压对照','fill':'充实对照','v1':'V1 一叶','collars':'判定叶龄'}
 function partName(k){if(k.startsWith('millet-'))return k.endsWith('-head')?'谷穗特写':k.endsWith('-boot')?'孕穗叶鞘特写':k.endsWith('-erect')?'直立紧穗型（示意）':k.endsWith('-loose')?'疏松弯垂型（示意）':k==='millet-14'?'弯垂密穗型（实拍参考）':'整株';if(k.startsWith('sorghum-'))return ({head:'穗部特写',collars:'判定叶龄',droop:'弯垂穗型',seven:'七叶株型',base:'茎基与支撑根',tight:'紧穗型',loose:'散穗型',grain:'籽粒黑层'})[k.split('-')[2]]||(k==='sorghum-14'?'整株 · 半紧穗':'整株');if(k==='potato-01')return '种薯';if(k==='sweet-01')return '薯苗';if(k.endsWith('-capsule'))return active%14<8?'棉蕾':active%14===8?'开放花':active%14<11?'青铃':'开铃吐絮';if(k.endsWith('-chain')&&active%14===5)return '匍匐茎';if(k.endsWith('-swelling')&&active%14<5)return '根系分化';if(k.endsWith('-axil'))return active%14<8?'花簇':'荚簇';if(k.endsWith('-opened')&&k.startsWith('rape'))return '角果剖视';if(k.endsWith('-pegview')&&active%14>7)return '果针与荚果';return names[k.slice(D[active][0].length+1)]||((active%14===0)?'种子':'整株')}
 const lightKeys=new Set(["cabbage-08", "cabbage-09", "cabbage-10", "cabbage-11", "cabbage-12", "cabbage-13", "cabbage-14", "celery-06", "celery-07", "celery-08", "celery-09", "celery-10", "celery-11", "celery-12", "celery-13", "celery-14", "cotton-07", "cotton-08", "cotton-09", "cotton-10", "cotton-11", "cotton-12", "cotton-13", "cotton-14", "cucumber-08", "cucumber-09", "cucumber-10", "cucumber-11", "cucumber-12", "cucumber-13", "cucumber-14", "lettuce-08", "lettuce-09", "lettuce-10", "lettuce-11", "lettuce-12", "lettuce-13", "lettuce-14", "maize-01", "maize-04", "maize-05", "maize-06", "maize-07", "maize-08", "maize-09", "maize-10", "maize-11", "maize-12", "maize-13", "maize-14", "peanut-06", "peanut-07", "peanut-08", "peanut-09", "peanut-10", "peanut-11", "peanut-12", "peanut-13", "peanut-14", "pepper-10", "pepper-11", "pepper-12", "pepper-13", "pepper-14", "potato-05", "potato-06", "potato-07", "potato-08", "potato-09", "potato-10", "potato-11", "potato-12", "potato-13", "potato-14", "rape-06", "rape-07", "rape-08", "rape-09", "rape-10", "rape-11", "rape-12", "rape-13", "rape-14", "rice-05", "rice-06", "rice-07", "rice-08", "rice-09", "rice-10", "rice-11", "rice-12", "rice-13", "rice-14", "soy-07", "soy-08", "soy-09", "soy-10", "soy-11", "soy-12", "soy-13", "soy-14", "sweet-06", "sweet-07", "sweet-08", "sweet-09", "sweet-10", "sweet-11", "sweet-12", "sweet-13", "sweet-14", "tomato-06", "tomato-07", "tomato-08", "tomato-09", "tomato-10", "tomato-11", "tomato-12", "tomato-13", "tomato-14", "wheat-05", "wheat-06", "wheat-07", "wheat-08", "wheat-09", "wheat-10", "wheat-11", "wheat-12", "wheat-13", "wheat-14", "sorghum-10", "sorghum-11", "sorghum-12", "sorghum-13", "sorghum-14", "sorghum-14-loose", "sorghum-14-tight", "sorghum-14-droop", "millet-10-head", "millet-10", "millet-11-head", "millet-11", "millet-12-head", "millet-12", "millet-13-head", "millet-13", "millet-14-head", "millet-14", "millet-14-erect", "millet-14-loose"])
-let wantLite=matchMedia('(max-width:800px)').matches||!!navigator.connection?.saveData
+let wantLite=!canWarm363()||matchMedia('(max-width:800px)').matches||!!navigator.connection?.saveData
 const modelCache=new Map()
 function restore35(meta,src){
  const out=new Uint8Array(src.length)
@@ -224,7 +224,7 @@ function readData16(k,light,id){
    try{const hit=await cache.match(url);if(hit){const packet=validatePacket362(await hit.json());retainRaw362(url,packet);return packet}}
    catch{try{await cache.delete(url)}catch{}}
   }
-  const res=await fetch(url,{priority:id===ver?'high':'auto',cache:'default'})
+  const res=await fetch(url,{priority:id===ver?'high':'low',cache:'default'})
   if(!res.ok)throw Error('cannot load '+k)
   const total=Number(res.headers.get('Content-Length'))
   let copy
@@ -237,7 +237,7 @@ function readData16(k,light,id){
     const {done,value}=await input.read()
     if(done)break
     sum+=value.length;chunks.push(value)
-    if(id===ver)el('error').textContent='正在加载'+(light?'轻量':'高清')+'模型 · '+Math.min(99,Math.round(100*sum/total))+'%'
+    if(id===ver&&!ready)el('error').textContent='正在加载'+(light?'轻量':'高清')+'模型 · '+Math.min(99,Math.round(100*sum/total))+'%'
    }
    packet=JSON.parse(await new Blob(chunks).text())
   }
@@ -340,18 +340,48 @@ async function invalidate362(k){
   if(cache)try{await diskWrite362;await cache.delete(url)}catch{}
  }
 }
-function canWarm362(){
+function canWarm362(){return !document.hidden&&canWarm363()}
+function canWarm363(){
  const c=navigator.connection
- return !document.hidden&&!c?.saveData&&!/2g|3g/.test(c?.effectiveType||'')&&!(c?.downlink>0&&c.downlink<1.5)
+ return !c?.saveData&&!/2g|3g/.test(c?.effectiveType||'')&&!(c?.downlink>0&&c.downlink<1.5)
 }
 let warming362=0
+const byteSizes363={"cabbage-01":[8115,0],"cabbage-02":[8904,0],"cabbage-03":[37991,0],"cabbage-04":[101849,0],"cabbage-05":[132542,0],"cabbage-06":[152014,0],"cabbage-07":[204479,0],"cabbage-08":[399759,195430],"cabbage-09":[253781,221491],"cabbage-10":[469558,429986],"cabbage-11":[496385,451452],"cabbage-12":[521430,473888],"cabbage-13":[544157,493248],"cabbage-14":[558574,507798],"celery-01":[8283,0],"celery-02":[16680,0],"celery-03":[33939,0],"celery-04":[150154,0],"celery-05":[277117,0],"celery-06":[310513,258213],"celery-07":[463915,387932],"celery-08":[542885,451266],"celery-09":[617969,514444],"celery-10":[743708,617234],"celery-11":[821370,683357],"celery-12":[898895,747793],"celery-13":[1054251,873929],"celery-14":[1128617,937492],"cotton-01":[7618,0],"cotton-02":[16084,0],"cotton-03":[17815,0],"cotton-04":[40146,0],"cotton-05":[74233,0],"cotton-06":[228243,0],"cotton-07":[381280,381281],"cotton-08":[513266,513268],"cotton-09":[861204,861203],"cotton-10":[1268828,1268828],"cotton-11":[1477072,1477071],"cotton-12":[986543,986543],"cotton-13":[2526784,2526784],"cotton-14":[4073311,4073310],"cucumber-01":[12769,0],"cucumber-02":[21288,0],"cucumber-03":[41529,0],"cucumber-04":[75262,0],"cucumber-05":[116994,0],"cucumber-06":[196434,0],"cucumber-07":[145028,0],"cucumber-08":[186392,125222],"cucumber-09":[527149,288839],"cucumber-10":[664993,390132],"cucumber-11":[796084,464599],"cucumber-12":[901380,522799],"cucumber-13":[945736,536141],"cucumber-14":[495792,316794],"lettuce-01":[8229,0],"lettuce-02":[16717,0],"lettuce-03":[43779,0],"lettuce-04":[137556,0],"lettuce-05":[175615,0],"lettuce-06":[192880,0],"lettuce-07":[260981,0],"lettuce-08":[298011,226656],"lettuce-09":[336908,257760],"lettuce-10":[401132,307075],"lettuce-11":[435785,337549],"lettuce-12":[466027,357634],"lettuce-13":[521838,396496],"lettuce-14":[549921,417621],"maize-01":[816923,107019],"maize-02":[230137,0],"maize-03":[303984,0],"maize-04":[688111,286065],"maize-05":[683002,340075],"maize-06":[1015795,576153],"maize-07":[1251983,719321],"maize-08":[1665185,952577],"maize-09":[1930679,1136053],"maize-10":[1911242,1120448],"maize-11":[1910366,1121409],"maize-12":[1913176,1122629],"maize-13":[1909949,1120679],"maize-14":[1787890,1039146],"millet-01":[9797,0],"millet-02":[17888,0],"millet-03":[32202,0],"millet-04":[57599,0],"millet-05":[91929,0],"millet-06":[151261,0],"millet-07":[202097,0],"millet-08":[233392,0],"millet-09":[237506,0],"millet-10":[883390,585052],"millet-11":[1485574,930400],"millet-12":[2191051,1250146],"millet-13":[2497492,1398825],"millet-14":[2639828,1472877],"peanut-01":[7201,0],"peanut-02":[14190,0],"peanut-03":[54332,0],"peanut-04":[101699,0],"peanut-05":[195504,0],"peanut-06":[501636,220141],"peanut-07":[783247,299623],"peanut-08":[1131446,410697],"peanut-09":[1536199,543578],"peanut-10":[2040028,709396],"peanut-11":[2465639,850075],"peanut-12":[2872023,992737],"peanut-13":[2971345,1034049],"peanut-14":[2229795,841065],"pepper-01":[12725,0],"pepper-02":[21279,0],"pepper-03":[40964,0],"pepper-04":[59523,0],"pepper-05":[90789,0],"pepper-06":[117262,0],"pepper-07":[124851,0],"pepper-08":[199214,0],"pepper-09":[229546,0],"pepper-10":[344807,344806],"pepper-11":[396870,396872],"pepper-12":[678593,678595],"pepper-13":[820813,820815],"pepper-14":[1496630,1496632],"potato-01":[10182,0],"potato-02":[45330,0],"potato-03":[56802,0],"potato-04":[460245,0],"potato-05":[639720,207462],"potato-06":[851058,264457],"potato-07":[1133158,387640],"potato-08":[1611300,527261],"potato-09":[1882334,653322],"potato-10":[2093552,711157],"potato-11":[2244669,706459],"potato-12":[2284744,715781],"potato-13":[1672304,571229],"potato-14":[692143,332599],"rape-01":[9695,0],"rape-02":[19344,0],"rape-03":[33094,0],"rape-04":[109140,0],"rape-05":[184710,0],"rape-06":[396192,247065],"rape-07":[448178,269288],"rape-08":[537615,306423],"rape-09":[1217284,545399],"rape-10":[2010999,1042039],"rape-11":[1655824,982686],"rape-12":[695198,637814],"rape-13":[595364,584868],"rape-14":[577857,570919],"rice-01":[81453,0],"rice-02":[114868,0],"rice-03":[134785,0],"rice-04":[93805,0],"rice-05":[955654,502571],"rice-06":[1277177,705768],"rice-07":[1367601,796706],"rice-08":[1824705,955969],"rice-09":[2225545,1040035],"rice-10":[2600118,1165755],"rice-11":[3225858,1411787],"rice-12":[3234841,1433415],"rice-13":[3246031,1453866],"rice-14":[3249705,1459559],"sorghum-01":[48699,0],"sorghum-02":[65938,0],"sorghum-03":[77940,0],"sorghum-04":[78681,0],"sorghum-05":[111677,0],"sorghum-06":[199861,0],"sorghum-07":[294606,0],"sorghum-08":[376672,0],"sorghum-09":[387456,0],"sorghum-10":[2640683,1715170],"sorghum-11":[3008268,1922421],"sorghum-12":[2773521,1846441],"sorghum-13":[2817561,1890355],"sorghum-14":[2834964,1908067],"soy-01":[9935,0],"soy-02":[19391,0],"soy-03":[31858,0],"soy-04":[75705,0],"soy-05":[142281,0],"soy-06":[232903,0],"soy-07":[733265,571660],"soy-08":[1129375,721144],"soy-09":[1695984,911096],"soy-10":[1999776,1033018],"soy-11":[2002162,1029290],"soy-12":[2010575,1031842],"soy-13":[1458457,614321],"soy-14":[1082259,339405],"sweet-01":[22240,0],"sweet-02":[32165,0],"sweet-03":[36868,0],"sweet-04":[121437,0],"sweet-05":[176337,0],"sweet-06":[312649,190443],"sweet-07":[390557,213475],"sweet-08":[529582,269683],"sweet-09":[589951,293364],"sweet-10":[670326,322810],"sweet-11":[730243,344232],"sweet-12":[795723,363547],"sweet-13":[733183,354714],"sweet-14":[773554,366695],"tomato-01":[12724,0],"tomato-02":[21359,0],"tomato-03":[41010,0],"tomato-04":[146127,0],"tomato-05":[260071,0],"tomato-06":[446458,345293],"tomato-07":[630679,475141],"tomato-08":[836909,613410],"tomato-09":[1050740,763681],"tomato-10":[1262490,904232],"tomato-11":[1465916,1043648],"tomato-12":[1581995,1113031],"tomato-13":[1606413,1118592],"tomato-14":[1551836,1068220],"wheat-01":[114510,0],"wheat-02":[139865,0],"wheat-03":[206251,0],"wheat-04":[267461,0],"wheat-05":[863588,444220],"wheat-06":[968482,567355],"wheat-07":[1031695,628017],"wheat-08":[1508999,824528],"wheat-09":[1747443,889111],"wheat-10":[1854364,918786],"wheat-11":[1803399,898117],"wheat-12":[1937161,945566],"wheat-13":[1938285,944685],"wheat-14":[1939212,944850]}
+const worth363=k=>{
+ const [full,small]=byteSizes363[k]||[]
+ return small>0&&small<full*.55&&full-small>350000&&lightKeys.has(k)
+}
+let manual363=false,cacheTask363=null,prev363=-1,step363=0,shelfTimer363
+const warmLight363=k=>lightKeys.has(k)&&(wantLite||(!manual363&&worth363(k)))
+const strong363=()=>canWarm362()&&!smallDevice362&&(navigator.connection?.downlink||0)>=5
+const shelfSeen363=new Set()
+function shelf363(){
+ clearTimeout(shelfTimer363)
+ shelfTimer363=setTimeout(async()=>{
+  if(!atHome||!canWarm362()||warming362||cacheTask363||shelfSeen363.size>=2||!gl)return
+  const query=el('search').value.trim()
+  let recent
+  try{recent=localStorage.getItem('hegu.last363')}catch{}
+  const cards=[...el('cards').children].filter(a=>{
+   const r=a.getBoundingClientRect()
+   return r.bottom>0&&r.top<innerHeight&&r.width>0
+  })
+  const k=cards.find(a=>a.dataset.model===recent)?.dataset.model||cards[0]?.dataset.model
+  if(!k||shelfSeen363.has(k)||(!query&&!strong363())||(!query&&shelfSeen363.size))return
+  const light=warmLight363(k)
+  if(!(byteSizes363[k]?.[+light]<=1200000))return
+  shelfSeen363.add(k);warming362++
+  try{await readData16(k,light,-1)}catch{}finally{warming362--}
+ },el('search').value.trim()?400:950)
+}
+window.addEventListener('scroll',()=>{if(atHome)shelf363()},{passive:true})
 function hint362(node,getKey){
  let timer
  const start=()=>{
   const k=getKey()
-  if(!k||node.disabled||blind||!canWarm362()||warming362>=1||k===ready)return
+  if(!k||node.disabled||blind||!canWarm362()||cacheTask363||warming362>=1||k===ready)return
   warming362++
-  readData16(k,wantLite&&lightKeys.has(k),-1).catch(()=>{}).finally(()=>warming362--)
+  readData16(k,warmLight363(k),-1).catch(()=>{}).finally(()=>warming362--)
  }
  const clear=()=>clearTimeout(timer)
  node.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){clear();timer=setTimeout(start,160)}})
@@ -362,15 +392,23 @@ let nearbyTimer362
 function nearby16(k,id){
  clearTimeout(nearbyTimer362)
  if(k!==D[active][0]||!canWarm362()||atHome||blind)return
- const candidates=[active+1,active-1].filter(j=>D[j]&&Math.floor(j/14)===Math.floor(active/14))
- const light=wantLite
+ const diff=active-prev363,dir=Math.abs(diff)===1&&Math.floor(active/14)===Math.floor(prev363/14)?diff:0
+ const offsets=dir?[dir,2*dir,...(dir===step363&&strong363()?[3*dir]:[])]:[1,-1]
+ prev363=active;step363=dir
+ const candidates=offsets.map(x=>active+x).filter(j=>D[j]&&Math.floor(j/14)===Math.floor(active/14))
+ let budget=strong363()?5600000:2200000,attempts=0
  const run=async()=>{
-  if(id!==ver||!canWarm362()||atHome||warming362)return
+  if(id!==ver||!canWarm362()||atHome||cacheTask363)return
+  if(warming362){if(++attempts<10)nearbyTimer362=setTimeout(run,150);return}
   warming362++
   try{
    for(const j of candidates){
     if(ver!==id||atHome||!canWarm362())break
-    const next=D[j][0],packet=await readData16(next,light&&lightKeys.has(next),-1)
+    if(cacheTask363)break
+    const next=D[j][0],light=warmLight363(next)
+    if(!modelCache.has(modelUrl362(next,light)))budget-=byteSizes363[next]?.[+light]||0
+    if(budget<0)break
+    const packet=await readData16(next,light,-1)
     if(ver!==id||atHome||!canWarm362())break
     const size=packet[0].reduce((a,row)=>a+36*row[1]+4*row[2],0)
     if(packet[1].length<1500000&&size+used362<=maxBytes362)await unpack362(packet)
@@ -379,21 +417,96 @@ function nearby16(k,id){
  }
  nearbyTimer362=setTimeout(()=>{if(id===ver)(window.requestIdleCallback||setTimeout)(run)},180)
 }
-el('quality16').onclick=()=>{wantLite=!wantLite;show(key)}
+el('quality16').onclick=()=>{
+ manual363=true
+ wantLite=el('quality16').textContent.includes('切换轻量')
+ show(key)
+}
+async function first363(k,id){
+ const single=async()=>({mesh:await unpack362(await load16(k,id))})
+ if(manual363||wantLite||blind||playing||solo||smallDevice362||!canWarm362()||!worth363(k))return single()
+ const url=modelUrl362(k,false)
+ if(modelCache.has(url)||rawJobs362.has(url))return single()
+ const cache=await disk362()
+ try{if(await cache?.match(url))return single()}catch{}
+ if(ver!==id)throw Error('superseded')
+ const button=el('quality16')
+ button.hidden=false;button.textContent='切换轻量模型'
+ const get=async light=>{
+  const packet=await readData16(k,light,id)
+  if(ver!==id||(light&&ready===k))throw Error('superseded')
+  return {mesh:await unpack362(packet),light}
+ }
+ const preview=get(true),full=get(false)
+ const first=await Promise.any([preview,full])
+ if(first.light&&ver===id){
+  button.textContent='轻量预览中 · 切换高清模型'
+  first.upgrade=full.then(v=>v.mesh,()=>null)
+ }
+ return first
+}
+const store363=el('store363')
+function updateStore363(){
+ store363.hidden=blind||before||!gl||!window.isSecureContext||!('caches' in window)
+ if(!cacheTask363)store363.textContent='缓存本作物'
+}
+store363.onclick=async()=>{
+ if(cacheTask363){cacheTask363.cancel=true;store363.textContent='正在停止…';return}
+ const base=14*Math.floor(active/14),crop=D[base][1]
+ const list=D.slice(base,base+14).map(([k])=>[k,wantLite&&lightKeys.has(k)])
+ const bytes=list.reduce((s,[k,l])=>s+(byteSizes363[k]?.[+l]||0),0)
+ if(!confirm('缓存'+crop+'的 14 个生育期主模型（'+(wantLite?'优先轻量':'高清')+'），约 '+(bytes/1e6).toFixed(1)+' MB。网页保持打开时可离线切换。浏览器可能清理旧缓存。再次点击可停止。'))return
+ const task=cacheTask363={cancel:false}
+ let done=0
+ try{
+  const cache=await disk362()
+  if(!cache)throw Error('no storage')
+  for(const [k,light] of list){
+   if(task.cancel)break
+   store363.textContent=crop+' '+done+'/14 · 停止'
+   const packet=await readData16(k,light,-1)
+   if(task.cancel)break
+   const url=modelUrl362(k,light)
+   await diskWrite362
+   await cache.put(url,new Response(JSON.stringify(packet),{headers:{'Content-Type':'application/json'}}))
+   done++
+  }
+  const urls=new Set((await cache.keys()).map(r=>r.url))
+  const keep=new Set(list.map(([k,l])=>new URL(modelUrl362(k,l),location.href).href))
+  for(const url of [...urls]){
+   if(urls.size<=diskCount362)break
+   if(!keep.has(url)){await cache.delete(url);urls.delete(url)}
+  }
+  store363.textContent=task.cancel?'已停止 · 缓存本作物':[...keep].every(u=>urls.has(u))?crop+'已缓存 14 期':'缓存不完整 · 重试'
+ }catch{store363.textContent=crop+'缓存未完成 · 重试'}
+ finally{cacheTask363=null}
+}
+
 
 let windOn=false,windTimer=0;
 function breeze24(on){clearInterval(windTimer);windOn=on;if(on)windTimer=setInterval(()=>{if(atHome||layer||measuresOn||solo||document.hidden){breeze24(false);draw();lenses()}else if(!turn)draw()},50)}
 async function show(k,old=false){probe33.cancel();breeze24(false);if(!advancing)pauseRun(true);
  if(k.endsWith('-blade')!==key.endsWith('-blade'))lockScale=0;let keep=solo&&!blind&&k.split('-').length==2,colored=paint;layer='';el('layers').hidden=el('tools17').hidden=el('materialBar').hidden=true;let id=++ver;key=k;before=old;ready='';count=0;el('lenses').replaceChildren();el('extra').replaceChildren();el('poster').src=k===D[active][0]?getImage(k):'img/'+k+'.webp?v=3611';el('poster').hidden=false;document.body.classList.add('flat');update();
- el('measure').hidden=true; if(!gl||!window.DecompressionStream){el('error').textContent='静态浏览 · 三维模式需新版浏览器和硬件加速';return}
+ updateStore363();el('measure').hidden=true; if(!gl||!window.DecompressionStream){el('error').textContent='静态浏览 · 三维模式需新版浏览器和硬件加速';return}
  el('error').textContent='正在加载三维模型…';
  try{
- const packet=await load16((old?'v1-':'')+k,id)
+ const name=(old?'v1-':'')+k
+ const {mesh,upgrade}=await first363(name,id)
  if(ver!==id)return
- const {meta,arr,idx,l,h,ni}=await unpack362(packet)
- if(ver!==id)return
+ function bind363({meta,arr,idx,l,h,ni},upgradeOnly){
  gl.bufferData(gl.ARRAY_BUFFER,arr,gl.STATIC_DRAW);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW);count=ni;
- center=h.map((x,a)=>(x+l[a])/2);span=h.map((x,a)=>x-l[a]);probe33.load(meta,idx);model=arr;savedCenter=center;savedSpan=span;organList=meta;document.body.classList.remove('flat');el('poster').hidden=true;el('error').textContent='';reset();if(keep&&meta.some(r=>r[0]=="root_nodal")){solo=true;paint=colored;focusRoots()}lenses();ready=(old?'v1-':'')+k;nearby16(k,id)
+ center=h.map((x,a)=>(x+l[a])/2);span=h.map((x,a)=>x-l[a]);probe33.load(meta,idx);model=arr;savedCenter=center;savedSpan=span;organList=meta;if(upgradeOnly){draw();return}document.body.classList.remove('flat');el('poster').hidden=true;el('error').textContent='';reset();if(keep&&meta.some(r=>r[0]=="root_nodal")){solo=true;paint=colored;focusRoots()}lenses();ready=name
+ }
+ bind363(mesh,false)
+ if(k===D[active][0]&&!blind&&!old)try{localStorage.setItem('hegu.last363',k)}catch{}
+ if(upgrade){
+  const full=await upgrade
+  if(ver!==id||ready!==name)return
+  if(full&&!blind&&!playing&&!solo&&!paint&&!layer&&!measuresOn&&!probe33.on&&!peel&&!noRoots&&!marking){
+   bind363(full,true);el('quality16').textContent='切换轻量模型'
+  }else el('quality16').textContent='切换高清模型'
+ }
+ nearby16(k,id)
  }catch(e){if(id!=ver)return;el('poster').hidden=false;document.body.classList.add('flat');el('error').textContent='模型未载入，已切换到预览图。';let retry=document.createElement('button');retry.textContent='重新载入';retry.onclick=async()=>{retry.disabled=true;await invalidate362((old?'v1-':'')+k);if(ver===id)show(k,old)};el('error').append(retry);console.error(e)}
 }
 function focusRoots(){
@@ -599,7 +712,7 @@ function update(){
  if(!blind&&k.startsWith('sorghum-')&&key!==k){
  f=partName(key);q=key.endsWith('droop')?'从旗叶上方沿穗颈观察穗轴的转向，比较弯垂穗与直立穗。':key.endsWith('seven')?'从下往上数七个叶领，观察上部心叶。七叶株型仅作对照，不能据此判定内部生长锥。':key.endsWith('base')?'观察茎节周围向外、向下弯曲的支撑根。上下端为局部截取。':key.endsWith('tight')?'分枝较短，籽粒靠近穗轴。':key.endsWith('loose')?'分枝较长，穗轴两侧有明显空隙。':key.endsWith('grain')?'向上翻转籽粒，观察着生端的深色薄层。':D[active][4];n='教学示意，局部独立缩放。穗型为参数化示例，未对应具体品种。'}
  el('focus').textContent=f;el('cue').textContent=q;el('revision').textContent=r;el('note').textContent=n
- el('previous').hidden=!assets['v1-'+key];el('previous').textContent=before?'返回 V36.2':'查看 V4 对照';el('previous').className=before?'on':''
+ el('previous').hidden=!assets['v1-'+key];el('previous').textContent=before?'返回 V36.3':'查看 V4 对照';el('previous').className=before?'on':''
  el('headerName').textContent=blind?c:c+' · '+s
  el('play').hidden=el('speed').hidden=blind
  el('previous').hidden=blind||el('previous').hidden
@@ -671,9 +784,9 @@ function renderShelf(){
   hint362(a.firstChild,()=>k);hint362(a.querySelector('.openCrop'),()=>k)
   a.firstChild.onclick=a.querySelector('.openCrop').onclick=preview
   a.querySelector('.grab').onclick=()=>window.pickDownload(i)
-  grid.append(a)
+  a.dataset.model=k;grid.append(a)
  }
- el('empty').hidden=!!grid.childElementCount
+ shelf363();el('empty').hidden=!!grid.childElementCount
 }
 el('search').oninput=renderShelf
 el('clearSearch').onclick=()=>{el('search').value='';category=0;renderShelf()}
