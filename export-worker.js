@@ -1,4 +1,4 @@
-importScripts('export-libs.js?v=3510')
+importScripts('export-libs.js?v=3611')
 function cpu(canvas){
  const ctx=canvas.getContext('2d')
  if(!ctx)return null
@@ -70,7 +70,7 @@ function restore35(meta,src){
 }
 
 async function mesh(k){
- const [meta,b64,codec35]=JSON.parse(await (await get('models/'+k+'.json?v=3510')).text())
+ const [meta,b64,codec35]=JSON.parse(await (await get('models/'+k+'.json?v=3611')).text())
  let raw=fflate.gunzipSync(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)))
  if(codec35==='delta35')raw=restore35(meta,raw)
  let n=0,m=0,off=0
@@ -356,10 +356,10 @@ async function card(row,o){
  label(c+' · '+s,90,282,78,700,ink,965)
  label(k.toUpperCase(),1120,272,42,600,green,280)
  const part=['grain','head','layers','heart','shaft','bundle','stalk','longleaf','wrapper','fruitset','cluster','coil','lamina','capsule','chain','swelling','soilview','roots','opened','flower','pegview','axil','raceme','four','trifoliate','rosette','nodules','tiller','collars','v1','macro','boot','fill','press','section-drop','section','young','ear','blade'].find(p=>o.assets[k+'-'+p])
- const main=await createImageBitmap(await get('img/'+k+'.webp?v=3510'))
+ const main=await createImageBitmap(await get('img/'+k+'.webp?v=3611'))
  x.drawImage(main,66,375,765,765)
  if(part){
-  const detail=await createImageBitmap(await get('img/'+k+'-'+part+'.webp?v=3510'))
+  const detail=await createImageBitmap(await get('img/'+k+'-'+part+'.webp?v=3611'))
   x.drawImage(detail,892,405,504,504);detail.close()
  }else{
   const [a,b]=({'rice-03':[.48,.55],'wheat-03':[.50,.52],'maize-08':[.5,.19]})[k]||[.5,.5]
@@ -403,7 +403,7 @@ async function build(o){
   const [k,c,s]=row,base=(all?c+'/':'')+k.slice(-2)+'_'+c+'_'+s.replace(/[\\/:*?"<>|]/g,'-')
   const say=what=>postMessage({n:i,msg:(i+1)+' / '+rows.length+'　'+c+' · '+s+'　'+what})
   if(kind==='blend')throw Error('请使用下载窗口的 Blender 直链')
-  if(models&&i===0)await add('Blender-links.txt',new Blob([rows.map(([id])=>'https://github.com/ymuyi20-web/hegu-atlas/releases/download/assets-v35/'+id+'.blend').join('\r\n')]))
+  if(models&&i===0)await add('Blender-links.txt',new Blob([rows.map(([id])=>'https://github.com/ymuyi20-web/hegu-atlas/releases/download/'+(/^(peanut|sweet|potato)-[0-9]{2}$/.test(id)?'assets-v36-1/':'assets-v35/')+id+'.blend').join('\r\n')]))
   let m
   if(models||['glb','obj','images'].includes(kind)||kind==='png'&&!o.snapshot){
    say('读取网格');m=await mesh(k);if(o.layer)m=isolate(m,o.layer)

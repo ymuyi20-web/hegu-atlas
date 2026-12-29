@@ -170,7 +170,7 @@ function restore35(meta,src){
 }
 
 function readData16(k,light,id){
- const url=(light?'lite/':'models/')+k+'.json?v=3510'
+ const url=(light?'lite/':'models/')+k+'.json?v=3611'
  if(modelCache.has(url))return modelCache.get(url)
  const job=(async()=>{
   const res=await fetch(url)
@@ -215,7 +215,7 @@ el('quality16').onclick=()=>{wantLite=!wantLite;show(key)}
 let windOn=false,windTimer=0;
 function breeze24(on){clearInterval(windTimer);windOn=on;if(on)windTimer=setInterval(()=>{if(atHome||layer||measuresOn||solo||document.hidden){breeze24(false);draw();lenses()}else if(!turn)draw()},50)}
 async function show(k,old=false){probe33.cancel();breeze24(false);if(!advancing)pauseRun(true);
- if(k.endsWith('-blade')!==key.endsWith('-blade'))lockScale=0;let keep=solo&&!blind&&k.split('-').length==2,colored=paint;layer='';el('layers').hidden=el('tools17').hidden=el('materialBar').hidden=true;let id=++ver;key=k;before=old;ready='';count=0;el('lenses').replaceChildren();el('extra').replaceChildren();el('poster').src=k===D[active][0]?getImage(k):'img/'+k+'.webp?v=3510';el('poster').hidden=false;document.body.classList.add('flat');update();
+ if(k.endsWith('-blade')!==key.endsWith('-blade'))lockScale=0;let keep=solo&&!blind&&k.split('-').length==2,colored=paint;layer='';el('layers').hidden=el('tools17').hidden=el('materialBar').hidden=true;let id=++ver;key=k;before=old;ready='';count=0;el('lenses').replaceChildren();el('extra').replaceChildren();el('poster').src=k===D[active][0]?getImage(k):'img/'+k+'.webp?v=3611';el('poster').hidden=false;document.body.classList.add('flat');update();
  el('measure').hidden=true; if(!gl||!window.DecompressionStream){el('error').textContent='静态浏览 · 三维模式需新版浏览器和硬件加速';return}
  el('error').textContent='正在加载三维模型…';
  try{
@@ -265,7 +265,7 @@ let measuresOn=false;function lenses(){
  if(layer){el('extra').replaceChildren();el('measure').hidden=true;layerMenu();return}
  if(!blind&&!gl.soft&&!solo&&!before&&!measuresOn&&active%14>=3&&key===D[active][0])switcher('微风预览',windOn,()=>breeze24(!windOn))
  if(!blind)switcher('邻期对照',false,compareStages)
- const macroViews={"cotton-11-capsule": ["棉花", "青铃瓣缝", null, 1.09, 0.24, 0.69], "peanut-12-pegview": ["花生", "荚壳网纹", [0.058, -0.048, -0.017], 0.046, 0.14, 0.12], "sweet-11-swelling": ["甘薯", "块根膨大与须根", null, 1.04, 0.26, 0.32], "potato-12-chain": ["马铃薯", "芽眼与匍匐茎", [0.052, -0.155, 0.134], 0.129, 0.18, 0.64], "rape-10-flower": ["油菜", "花瓣曲面与脉纹", null, 1.03, null, null], "soy-11-axil": ["大豆", "豆荚缝线与茸毛", null, 1.07, 0.1, 0.35], "lettuce-14-shaft": ["莴笋", "茎表叶痕", [0.003, 0.092, 0.002], 0.061, 0.19, 0.08], "celery-14-bundle": ["芹菜", "叶柄沟槽与纵棱", [0.005, 0.086, 0.003], 0.133, 0.22, 0.32], "cucumber-12-fruitset": ["黄瓜", "瓜刺与瘤基", [0.131, -0.171, 0.027], 0.069, 0.05, 0.08], "pepper-14-fruitset": ["辣椒", "果肩和萼片", null, 1.08, 0.05, 0.13]}
+ const macroViews={"cotton-11-capsule": ["棉花", "青铃瓣缝", null, 1.09, 0.24, 0.69], "peanut-12-pegview": ["花生", "荚壳网纹", null, 1.08, 0.14, 0.12], "sweet-11-swelling": ["甘薯", "块根膨大与须根", null, 1.04, 0.26, 0.32], "potato-12-chain": ["马铃薯", "芽眼与匍匐茎", null, 1.08, 0.18, 0.64], "rape-10-flower": ["油菜", "花瓣曲面与脉纹", null, 1.03, null, null], "soy-11-axil": ["大豆", "豆荚缝线与茸毛", null, 1.07, 0.1, 0.35], "lettuce-14-shaft": ["莴笋", "茎表叶痕", [0.003, 0.092, 0.002], 0.061, 0.19, 0.08], "celery-14-bundle": ["芹菜", "叶柄沟槽与纵棱", [0.005, 0.086, 0.003], 0.133, 0.22, 0.32], "cucumber-12-fruitset": ["黄瓜", "瓜刺与瘤基", [0.131, -0.171, 0.027], 0.069, 0.05, 0.08], "pepper-14-fruitset": ["辣椒", "果肩和萼片", null, 1.08, 0.05, 0.13]}
  const entry=Object.keys(macroViews).find(k=>k.startsWith(D[active][0]+'-'))
  if(entry&&!blind&&!before)switcher('细看'+macroViews[entry][1],false,async()=>{
    turn=false;el('spin').textContent='旋转';lockScale=0
@@ -438,7 +438,7 @@ function update(){
  if(!blind&&k.startsWith('sorghum-')&&key!==k){
  f=partName(key);q=key.endsWith('droop')?'从旗叶上方沿穗颈观察穗轴的转向，比较弯垂穗与直立穗。':key.endsWith('seven')?'从下往上数七个叶领，观察上部心叶。七叶株型仅作对照，不能据此判定内部生长锥。':key.endsWith('base')?'观察茎节周围向外、向下弯曲的支撑根。上下端为局部截取。':key.endsWith('tight')?'分枝较短，籽粒靠近穗轴。':key.endsWith('loose')?'分枝较长，穗轴两侧有明显空隙。':key.endsWith('grain')?'向上翻转籽粒，观察着生端的深色薄层。':D[active][4];n='教学示意，局部独立缩放。穗型为参数化示例，未对应具体品种。'}
  el('focus').textContent=f;el('cue').textContent=q;el('revision').textContent=r;el('note').textContent=n
- el('previous').hidden=!assets['v1-'+key];el('previous').textContent=before?'返回 V35.1':'查看 V4 对照';el('previous').className=before?'on':''
+ el('previous').hidden=!assets['v1-'+key];el('previous').textContent=before?'返回 V36.1':'查看 V4 对照';el('previous').className=before?'on':''
  el('headerName').textContent=blind?c:c+' · '+s
  el('play').hidden=el('speed').hidden=blind
  el('previous').hidden=blind||el('previous').hidden
@@ -465,7 +465,7 @@ addEventListener('keydown',e=>{if(e.key=='Escape'&&document.querySelector('.larg
 new ResizeObserver(()=>draw()).observe(v)
 const latins=['Oryza sativa','Triticum aestivum','Zea mays','Brassica napus','Glycine max','Arachis hypogaea','Gossypium hirsutum','Solanum tuberosum','Ipomoea batatas','Cucumis sativus','Solanum lycopersicum','Capsicum annuum','Apium graveolens','Lactuca sativa var. angustana','Brassica oleracea var. capitata','Sorghum bicolor','Setaria italica'],groupLabels=['全部','禾谷类','豆类及油料','薯类','纤维作物','果菜类','叶菜及茎菜']
 const groups=[1,1,1,2,2,2,4,3,3,5,5,5,6,6,6,1,1],defaults=[12,10,10,9,10,11,12,11,11,11,12,13,13,13,13,13,13]
-const getImage=k=>'thumb/'+k+'.webp?v=3510'
+const getImage=k=>'thumb/'+k+'.webp?v=3611'
 const iconDownload='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>'
 const cubeIcon='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5M12 12v10"/></svg>'
 let atHome=true,category=0,scrollMark=0,lastCard,playing=false,advancing=false,timer=0,paused=false
@@ -645,7 +645,7 @@ function compareStages(){
  el('pairHint').textContent=(equal?'两图使用同一比例，视角可能不同。':'两图各自适应画面，大小不可直接比较。')+'点图进入该期。'
  grid.replaceChildren(...pair.map((item,i)=>{
  const b=document.createElement('button'),img=new Image(),txt=document.createElement('span'),cue=document.createElement('small')
- img.src='img/'+item[0]+'.webp?v=3510';img.alt=item[2]
+ img.src='img/'+item[0]+'.webp?v=3611';img.alt=item[2]
  img.style.transform='scale('+(equal?u/units10[item[0]]:1)+')'
  txt.textContent=String(start-base+i+1).padStart(2,'0')+'　'+item[2]
  cue.textContent=item[3];b.append(txt,img,cue);b.onclick=()=>{dlg.close();key='';lockScale=0;choose(start+i)}

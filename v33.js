@@ -60,7 +60,7 @@ function pair(){
  for(let start of [atHome?10:active,atHome||active<14?24:10]){
  let col=add(g,'div'),row=add(col,'div','','row33'),crop=pick(row,crops.map(r=>r[1]),Math.floor(start/14),'作物'),period=add(row,'select');period.ariaLabel='时期'
  let img=add(col,'img'),link=button('',()=>go(+crop.value*14+period.selectedIndex));col.append(link);let q=add(col,'p'),tip=add(col,'small')
- function render(){let [k,c,s,f,t,,n]=D[+crop.value*14+period.selectedIndex];img.src='img/'+k+'.webp?v=3510';img.alt=c+s;link.textContent=c+' · '+s+' ↗';q.textContent=f+'。'+t;tip.textContent=window.clues33[+crop.value*14+period.selectedIndex]+' '+n}
+ function render(){let [k,c,s,f,t,,n]=D[+crop.value*14+period.selectedIndex];img.src='img/'+k+'.webp?v=3611';img.alt=c+s;link.textContent=c+' · '+s+' ↗';q.textContent=f+'。'+t;tip.textContent=window.clues33[+crop.value*14+period.selectedIndex]+' '+n}
  function change(i){period.replaceChildren(...D.slice(crop.value*14,crop.value*14+14).map((r,j)=>new Option(r[2],j)));period.selectedIndex=i;render()}
  crop.onchange=()=>change(period.selectedIndex);period.onchange=render;change(start%14)
  }
