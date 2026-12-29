@@ -1,0 +1,27 @@
+name: Hegu V35.1 - Prepare draft
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: hegu-assets-v35
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.repository == 'ymuyi20-web/hegu-atlas' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: cb1c221941cc9220ab9d163af82bf847946cc6eb
+          path: v26
+          persist-credentials: false
+          sparse-checkout: blends
+      - name: Assemble and verify assets without publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/hegu/draft.py
