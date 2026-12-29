@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#193e2d">
-<title>谷子株型研究工作台 · 禾谷图鉴 V33</title>
+<title>株型工作台 · 禾谷图鉴 V33</title>
 <style>
 :root{--green:#214a33;--light:#f3f6ee;--ink:#233c2b;--muted:#677c68;--line:#dce5d8;--mint:#e4efde;--gold:#c2a04e;--white:#fff;--radius:13px}
 *{box-sizing:border-box}body{margin:0;background:#eef2e9;font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;color:var(--ink);line-height:1.5;font-size:14px}button,select,input{font:inherit}button,select{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #c2a04e;outline-offset:3px}button:disabled{opacity:.48;cursor:wait}
@@ -37,7 +37,7 @@
 </style></head><body>
 <header class="top"><div class="bar"><div class="brand"><div class="mark" aria-hidden="true">禾</div><div><b>禾谷图鉴 · HÉGǓ ATLAS</b><small>木易的田间工具箱 | 农学可视化研究</small></div></div><a href="index.html" style="color:white">返回图鉴</a><span class="version">V33.0 · 叶形曲率研究版　·　沿用 V32 叶形参数</span></div></header>
 <main class="wrap">
-<div class="hero"><div><div class="kicker">作物株型与冠层光环境</div><h1>谷子株型研究工作台</h1><p>三方案独立调节上、中、下层叶姿，固定茎高与单株叶面积，比较同一条件下的群体直射光截获，并进行密度梯度和理想日照时段试验。</p></div><div class="hero-actions"><button class="button" id="resetAll">恢复默认</button><button class="button" id="csv">导出数据 CSV</button><button class="button primary" id="png">导出当前对比图 PNG</button></div></div>
+<div class="hero"><div><div class="kicker">谷子 · 抽穗期冠层光环境</div><h1>株型工作台</h1><p>三方案独立调节上、中、下层叶姿，固定茎高与单株叶面积，比较同一条件下的群体直射光截获，并进行密度梯度和理想日照时段试验。</p></div><div class="hero-actions"><button class="button" id="resetAll">恢复默认</button><button class="button" id="csv">导出数据 CSV</button><button class="button primary" id="png">导出当前对比图 PNG</button></div></div>
 <section class="panel"><h2>01 · 共同试验条件</h2><div class="section-sub">三组参数共用行株距、太阳位置和叶面积：一次只改变株型参数，避免混杂变量。</div>
 <div class="common">
 <div class="control"><div class="slide-row"><label for="row">行距</label><output id="row-out"></output></div><input id="row" type="range" min="18" max="60" step="1"><div class="mini-ends"><span>18 cm</span><span>60 cm</span></div></div>
@@ -83,7 +83,7 @@
 <ul><li><a href="https://www.upov.int/documents/d/upov/tg-documents-en-tg289.pdf" target="_blank" rel="noopener">UPOV TG/289 谷子品种性状指南</a>（谷子形态参考）</li><li><a href="https://efloras.org/florataxon.aspx?flora_id=2&taxon_id=200026272" target="_blank" rel="noopener">Flora of China：Setaria italica</a>（叶、穗和形态变化范围）</li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6487591/" target="_blank" rel="noopener">3dCAP 水稻冠层三维结构与光合模型研究</a>（功能结构植物模型与光线追踪方法参考，未复制水稻生理参数）</li><li><a href="https://acsess.onlinelibrary.wiley.com/doi/abs/10.2134/agronj2003.1465" target="_blank" rel="noopener">玉米冠层结构和光截获研究</a>（株型、行距及密度交互作用）</li></ul></details>
 <footer class="foot">禾谷图鉴 V33 · 木易的田间工具箱出品<br>本页研究试验版可离线运行，照片不会被上传。所有参数可修改，模拟结果仅用于探索、教学及研究假设。</footer>
 </main>
-<script>/* 禾谷图鉴 V33 · 谷子株型研究工作台
+<script>/* 禾谷图鉴 V33 · 株型工作台
  * Native geometric model and periodic direct-beam rasterization.
  * Model units m, Y vertical; Z north/along crop rows, X east/across rows.
  * All configurations use identical leaf length, surface area, node positions,
@@ -440,7 +440,7 @@ function renderComparison(ctx,w,h,profs,settings,results,orbit){
  const P=(x,y)=>[x*w/2040,y*h/1230],scaleX=w/2040,scaleY=h/1230;
  ctx.save();ctx.scale(scaleX,scaleY);ctx.fillStyle='#eef2e9';ctx.fillRect(0,0,2040,1230);
  function text(x,y,s,size=26,bold=false,col='#274b37'){ctx.fillStyle=col;ctx.font=(bold?'bold ':'')+size+'px "Microsoft YaHei","Noto Sans CJK SC",sans-serif';ctx.fillText(s,x,y)}
- text(56,64,'禾谷图鉴 V33 · 谷子株型研究工作台',42,true);
+ text(56,64,'禾谷图鉴 · 株型工作台（谷子）',42,true);
  text(56,110,(settings.view==='group'?'群体':'单株')+(settings.cutTop?' · 隐去上三叶（仅显示）':'')+'对比 | 同株高、同叶面积、同种植条件，仅改变叶夹角、披垂度与弯曲位置',25,false);
  text(56,151,'行距 '+settings.row+' cm  ·  株距 '+settings.plant+' cm  ·  LAI '+results[0].lai.toFixed(2)+'  ·  太阳高度 '+settings.sun+'°  ·  方位 '+settings.azimuth+'°',23,false);
  if(settings.heat){text(1440,150,'叶段受光 0%',20,false);const grad=ctx.createLinearGradient(1635,0,1820,0);for(let i=0;i<5;i++)grad.addColorStop(i/4,hex(displayColor(1,true,i/4,settings.science?2:1)));ctx.fillStyle=grad;ctx.fillRect(1635,133,185,15);text(1832,150,'100%',20,false)}
