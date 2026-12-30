@@ -681,6 +681,14 @@ function update(){
  el('share').hidden=blind||before||location.protocol==='file:';
  let ks=[k,...Object.keys(assets).filter(t=>t.startsWith(k+'-'))];if(k==='millet-14')ks=[k,k+'-erect',k+'-loose',k+'-head'];if(k==='sorghum-14')ks=[k,k+'-tight',k+'-loose',k+'-droop',k+'-head',k+'-grain'];
  buttons('parts',ks.map(partName),ks.indexOf(key),u=>show(ks[u]));el('parts').style.display=blind?'none':'flex'
+ if(!blind&&!before&&/^sorghum-1[0-4]$/.test(k)){
+  const b=document.createElement('button')
+  b.textContent='红粒弯穗型 ↗'
+  b.style.cssText='color:white;background:#185644;border-color:#185644'
+  b.onclick=()=>{location.href='sorghum.html#'+k.slice(-2)}
+  el('parts').append(b)
+ }
+
  buttons('timeline',D.slice(14*g,14*g+14).map((a,i)=>a[2].replace(/^[A-Z]\d* /,'')),j,i=>choose(14*g+i))
  let time=el('timeline')
  ;[...time.children].forEach((b,i)=>{let item=D[g*14+i],img=new Image();img.src=getImage(item[0]);img.alt='';b.prepend(img);b.title=item[2];hint362(b,()=>D[g*14+i][0])})
